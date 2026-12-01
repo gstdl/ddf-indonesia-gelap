@@ -1,6 +1,6 @@
 # August 2025 DPR protest analysis
 
-The study covers the August 2025 DPR protest wave on X, not the February–March #IndonesiaGelap wave. The Brandwatch export spans 31 July–31 October 2025; that is the collection window, not a definition of which posts belong to the protest wave. The 2,000-post run tested the pipeline, not the prevalence of hoaxes or AI-generated content. The fact-check queries and study corpus still need to be aligned to the new scope.
+The study covers the August 2025 DPR protest wave on X, not the February–March #IndonesiaGelap wave. The Brandwatch export spans 31 July–31 October 2025; that is the collection window, not a definition of which posts belong to the protest wave. Reviewers code whether each post is about the protests instead. The 2,000-post run tested the pipeline, not the prevalence of hoaxes or AI-generated content. Google Fact Check queries are derived from the posts: the word pairs most distinctive of August posts compared with later months.
 
 ## Spam is a separate post label
 

@@ -1,8 +1,14 @@
 """Box: Google Fact Check.
 
-Output: one row per Indonesian claim review from the Google Fact Check Tools API (claims:search).
-Columns: claim_text, claimant, claim_date, publisher_name, publisher_site, source_url (review URL),
-review_title, textual_rating, published_at (review date), query.
+Input: the X posts (x_only). Output: one row per Indonesian claim review from the Google Fact Check
+Tools API (claims:search). Columns: claim_text, claimant, claim_date, publisher_name, publisher_site,
+source_url (review URL), review_title, textual_rating, published_at (review date), query.
+
+The search queries come from the posts, not a hand-written list: the QUERY_COUNT word pairs that posts
+from WAVE_MONTH use most distinctively compared with posts from other months, ranked by the log-odds
+ratio with an informative Dirichlet prior (Monroe, Colaresi & Quinn 2008, "Fightin' Words"). Each
+distinct text counts once, so copied posts do not dominate. The `query` column records which query
+found each review.
 
 claims:search accepts only an API key, so Application Default Credentials are used against the
 API Keys API to reuse or mint a key restricted to factchecktools.googleapis.com (named
@@ -11,11 +17,13 @@ never in a URL, so it cannot leak into errors, logs or output.
 """
 
 import os
+import re
 import time
 from pathlib import Path
 
 import google.auth
 import google.auth.transport.requests
+import numpy as np
 import pandas as pd
 import requests
 import urllib3
@@ -45,27 +53,49 @@ LANGUAGE_CODE = "id"
 PAGE_SIZE = 100
 # Safety cap on token-paginated pages per query (100 claims each).
 MAX_PAGES = 20
-# Search vocabulary for the #IndonesiaGelap protests (Feb 2025 onward): the movement name, the protest
-# actors and grievances (budget cuts, KIP Kuliah scholarships, free meals, Danantara, TNI law), the
-# government figures targeted, and the AI-manipulation terms fact-checkers use for synthetic media.
-QUERIES = [
-    "indonesia gelap",
-    "demo mahasiswa",
-    "aksi mahasiswa",
-    "efisiensi anggaran",
-    "pemotongan anggaran",
-    "danantara",
-    "kip kuliah",
-    "makan bergizi gratis",
-    "uu tni",
-    "prabowo",
-    "gibran",
-    "sri mulyani",
-    "dpr",
-    "deepfake",
-    "video ai",
-    "rekayasa ai",
-]
+# Month of the protest wave, Jakarta time: the August 2025 DPR protests.
+WAVE_MONTH = "2025-08"
+# Number of word pairs used as queries.
+QUERY_COUNT = 50
+# A pair must appear in at least this many distinct wave-month texts, so rare pairs cannot rank high.
+MIN_WAVE_TEXTS = 20
+# Removed before splitting words: links, @mentions and #hashtags.
+NOT_WORDS = re.compile(r"https?://\S+|www\.\S+|[@#]\w+")
+# A word is a run of letters (digits and punctuation split words).
+WORD = re.compile(r"[^\W\d_]+")
+
+
+def word_text(text: str) -> str:
+    """Lowercased words of a post, separated by single spaces."""
+    return " ".join(WORD.findall(NOT_WORDS.sub(" ", text).casefold()))
+
+
+def word_pairs(text: str) -> list[str]:
+    """Distinct adjacent word pairs of a word_text, sorted."""
+    words = text.split()
+    return sorted({f"{first} {second}" for first, second in zip(words, words[1:])})
+
+
+def derive_queries(posts: pd.DataFrame) -> list[str]:
+    """The QUERY_COUNT word pairs most distinctive of WAVE_MONTH posts, most distinctive first."""
+    texts = pd.DataFrame({
+        "wave": posts["created_at"].dt.tz_convert("Asia/Jakarta").dt.strftime("%Y-%m").eq(WAVE_MONTH),
+        "text": posts["full_text"].fillna("").map(word_text),
+    }).drop_duplicates()
+    if not texts["wave"].any():
+        raise ValueError(f"no posts from {WAVE_MONTH} to derive queries from")
+    pairs = texts.assign(pair=texts["text"].map(word_pairs)).explode("pair").dropna(subset=["pair"])
+    counts = pairs.groupby(["pair", "wave"]).size().unstack(fill_value=0).reindex(columns=[True, False], fill_value=0)
+    wave, rest = counts[True], counts[False]
+    # Informative Dirichlet prior: each pair's count in both periods together.
+    prior = wave + rest
+    prior_total = prior.sum()
+    wave_odds = (wave + prior) / (wave.sum() + prior_total - wave - prior)
+    rest_odds = (rest + prior) / (rest.sum() + prior_total - rest - prior)
+    z_score = (np.log(wave_odds) - np.log(rest_odds)) / np.sqrt(1 / (wave + prior) + 1 / (rest + prior))
+    ranked = pd.DataFrame({"pair": counts.index, "z_score": z_score.to_numpy()})[(wave >= MIN_WAVE_TEXTS).to_numpy()]
+    ranked = ranked.sort_values(["z_score", "pair"], ascending=[False, True], kind="stable")
+    return ranked["pair"].head(QUERY_COUNT).tolist()
 
 
 def http_session() -> requests.Session:
@@ -158,16 +188,17 @@ def claim_rows(claim: dict, query: str) -> list[dict]:
     ]
 
 
-def run() -> pd.DataFrame:
+def run(posts: pd.DataFrame) -> pd.DataFrame:
+    queries = derive_queries(posts)
     load_dotenv(ROOT / ".env")
     session = http_session()
     session.headers["X-Goog-Api-Key"] = ensure_api_key(os.environ["PROJECT_ID"], os.environ["KEY_DISPLAY_NAME"])
-    rows = [row for query in QUERIES for claim in search_claims(session, query) for row in claim_rows(claim, query)]
+    rows = [row for query in queries for claim in search_claims(session, query) for row in claim_rows(claim, query)]
     claims = pd.DataFrame(rows, columns=COLUMNS)
     claims["claim_date"] = pd.to_datetime(claims["claim_date"], utc=True, format="ISO8601")
     claims["published_at"] = pd.to_datetime(claims["published_at"], utc=True, format="ISO8601")
-    # A claim found by several queries keeps its first query (QUERIES order).
-    claims["query_order"] = claims["query"].map({query: order for order, query in enumerate(QUERIES)})
+    # A claim found by several queries keeps its first query (most distinctive first).
+    claims["query_order"] = claims["query"].map({query: order for order, query in enumerate(queries)})
     claims = claims.sort_values(["source_url", "claim_text", "query_order"], kind="stable")
     claims = claims.drop_duplicates(["source_url", "claim_text"]).drop(columns="query_order")
     return claims.reset_index(drop=True)

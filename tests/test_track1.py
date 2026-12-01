@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from pipeline.layer2_label.track1_hoax.claimed_false import false_claims, is_false_rating
+from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries
 
 
 @pytest.mark.parametrize(
@@ -32,3 +33,17 @@ def test_source_without_rating_counts_every_claim_false():
     )
     hoaxes_only = pd.DataFrame({"claim_text": ["c"], "source_url": ["u3"]})
     assert false_claims((rated, hoaxes_only))["claim_text"].tolist() == ["a", "c"]
+
+
+def test_derived_queries_rank_wave_pairs_first_and_count_copies_once():
+    def unique_word(i):
+        return "kata" + "".join(chr(97 + digit) for digit in divmod(i, 26))
+
+    def posts(texts, day):
+        return pd.DataFrame({"full_text": texts, "created_at": pd.Timestamp(day, tz="UTC")})
+
+    august = [f"rumah sahroni {unique_word(i)}" for i in range(30)] + [f"harga beras {unique_word(i)}" for i in range(30)]
+    september = [f"harga beras {unique_word(i + 30)}" for i in range(30)]
+    copies = ["ojol dilindas"] * 50  # one text posted 50 times: below the distinct-text minimum
+    queries = derive_queries(pd.concat([posts(august + copies, "2025-08-20"), posts(september, "2025-09-20")]))
+    assert queries == ["rumah sahroni", "harga beras"]

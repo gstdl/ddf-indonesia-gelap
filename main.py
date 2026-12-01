@@ -47,12 +47,12 @@ from pipeline.step import DATA, step
 LOG_FILE = DATA / "pipeline.log"
 
 
-# Comment a source out to drop it from both hoax checks.
-FACT_CHECK_SOURCES = [
-    komdigi,
-    # cekfakta,  # blocked: cekfakta.com times out from this machine
-    google_fact_check,
-]
+# Comment a source out to drop it from both hoax checks. Each source maps to the boxes it reads.
+FACT_CHECK_SOURCES = {
+    komdigi: [],
+    # cekfakta: [],  # blocked: cekfakta.com times out from this machine
+    google_fact_check: [x_only],  # derives its search queries from the posts
+}
 
 
 def main(brandwatch_export: Path) -> None:
@@ -69,8 +69,8 @@ def main(brandwatch_export: Path) -> None:
     step(link, cluster)
 
     # Layer 2, track 1: hoax label
-    for source in FACT_CHECK_SOURCES:
-        step(source)
+    for source, inputs in FACT_CHECK_SOURCES.items():
+        step(source, *inputs)
     step(claimed_false, link, *FACT_CHECK_SOURCES)
     step(similar_to_known_hoax, link, claimed_false, *FACT_CHECK_SOURCES)
 
