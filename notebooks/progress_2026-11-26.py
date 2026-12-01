@@ -594,6 +594,8 @@ def _(mo):
 def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, overlap_batch, pd):
     from io import BytesIO
 
+    from pipeline.agreement import cohen_kappa
+
     mo.stop(not (coded_a.value and coded_b.value), mo.md("Upload both reviewers' coded CSVs to compute agreement."))
     batch_ids = {
         "calibration": set(calibration_batch["sample_id"].astype(str)),
@@ -624,10 +626,9 @@ def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, over
 
     def column_agreement(a, b):
         observed = a.eq(b).mean()
-        expected = sum(a.eq(code).mean() * b.eq(code).mean() for code in set(a) | set(b))
-        if expected == 1:
+        kappa = cohen_kappa(a, b)
+        if kappa is None:
             return observed, None, "one shared code: does not block"
-        kappa = (observed - expected) / (1 - expected)
         return observed, kappa, "meets target" if kappa >= kappa_target else "below target"
 
     codes_a, batch_a = read_codes(coded_a)
