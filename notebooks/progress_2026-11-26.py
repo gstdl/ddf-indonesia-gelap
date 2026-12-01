@@ -22,8 +22,10 @@ def _():
     import marimo as mo
     import pandas as pd
 
+    from pipeline.spreadsheet import spreadsheet_csv
+
     data = Path(__file__).resolve().parent.parent / "data"
-    return alt, data, mo, pd
+    return alt, data, mo, pd, spreadsheet_csv
 
 
 @app.cell(hide_code=True)
@@ -458,7 +460,7 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(coding_fields, mo, pd, x_rows):
+def _(coding_fields, mo, pd, spreadsheet_csv, x_rows):
     from random import Random
 
     sampling_seed = 20250825
@@ -504,13 +506,6 @@ def _(coding_fields, mo, pd, x_rows):
     allocation_header = " | ".join(allocation_table.columns)
     allocation_alignment = " | ".join(["---:"] * len(allocation_table.columns))
 
-    def spreadsheet_csv(rows):
-        # Prevent exported post text from becoming a formula in spreadsheet apps.
-        safe = rows.copy()
-        for column in safe.select_dtypes(include=["str", "object"]).columns:
-            safe[column] = safe[column].str.replace(r"^([\t\r\n]|\s*[=+\-@])", r"'\1", regex=True)
-        return safe.to_csv(index=False).encode("utf-8")
-
     mo.vstack([
         mo.md(f"""
         ## The review sample concentrates on August and still covers every month and format
@@ -536,7 +531,7 @@ def _(coding_fields, mo, pd, x_rows):
         mo.download(lambda: spreadsheet_csv(review_sample), filename="dpr-review-sample.csv",
                     label="Download private review sample"),
     ])
-    return review_sample, spreadsheet_csv, strata
+    return review_sample, strata
 
 
 @app.cell(hide_code=True)

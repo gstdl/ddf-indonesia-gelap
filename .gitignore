@@ -4,3 +4,5 @@ __pycache__/
 data/
 tmp/
 .env
+# marimo session and cache files hold derived copies of private post data.
+__marimo__/
