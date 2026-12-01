@@ -21,11 +21,19 @@ from pipeline.layer1_prepare import (
     image,
     link,
     normalize,
+    short_post_image_text,
     text_only,
     video,
     x_only,
 )
-from pipeline.layer2_label.track1_hoax import cekfakta, claimed_false, google_fact_check, komdigi, similar_to_known_hoax
+from pipeline.layer2_label.track1_hoax import (
+    cekfakta,
+    claimed_false,
+    google_fact_check,
+    komdigi,
+    similar_to_known_hoax,
+    turnbackhoax,
+)
 from pipeline.layer2_label.track2_ai_generated import (
     classify_replies,
     collect_replies,
@@ -52,6 +60,7 @@ FACT_CHECK_SOURCES = {
     komdigi: [],
     # cekfakta: [],  # blocked: cekfakta.com times out from this machine
     google_fact_check: [x_only],  # derives its search queries from the posts
+    turnbackhoax: [],  # not on the board: Mafindo's fact-checks
 }
 
 
@@ -60,6 +69,7 @@ def main(brandwatch_export: Path) -> None:
     step(export, path=brandwatch_export)
     step(x_only, export)  # not on the board: drop news, Facebook, TikTok, ... rows
     step(download_media, x_only)
+    step(short_post_image_text, x_only)  # not on the board: image text of short photo posts, for RQ1b search
     step(normalize, download_media)
     step(text_only, normalize)  # Media type? Text
     step(image, normalize)  # Media type? Image

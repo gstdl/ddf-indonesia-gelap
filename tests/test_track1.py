@@ -5,6 +5,7 @@ import pytest
 
 from pipeline.layer2_label.track1_hoax.claimed_false import false_claims, is_false_rating
 from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries
+from pipeline.layer2_label.track1_hoax.turnbackhoax import split_title
 
 
 @pytest.mark.parametrize(
@@ -15,6 +16,12 @@ from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries
         ("Menyesatkan", True),
         ("False dan misleading", True),
         ("Hasil Kecerdasan Buatan (AI)", True),
+        ("PENIPUAN", True),
+        ("FITNAH", True),
+        ("DISINFOMASI", True),
+        ("KONTEN YANG DIMANIPULASI", True),
+        ("SCAM", True),
+        ("PARODI", False),
         ("Benar", False),
         ("Sebagian benar", False),
         ("Satire", False),
@@ -47,3 +54,23 @@ def test_derived_queries_rank_wave_pairs_first_and_count_copies_once():
     copies = ["ojol dilindas"] * 50  # one text posted 50 times: below the distinct-text minimum
     queries = derive_queries(pd.concat([posts(august + copies, "2025-08-20"), posts(september, "2025-09-20")]))
     assert queries == ["rumah sahroni", "harga beras"]
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("[SALAH] Gibran Ditangkap KPK", ("SALAH", "Gibran Ditangkap KPK")),
+        ("[Salah] Klaim", ("SALAH", "Klaim")),
+        ("(HOAX + HASUT): Klaim", ("HOAX + HASUT", "Klaim")),
+        ("\u200b[PARODI] Klaim", ("PARODI", "Klaim")),
+        ("[BELUM TERBUKTI] Klaim", ("BELUM TERBUKTI", "Klaim")),
+        ("PENIPUAN] Tautan Bantuan", ("PENIPUAN", "Tautan Bantuan")),
+        ("[SALAH} Klaim", ("SALAH", "Klaim")),
+        ("[SALAH Purbaya Sebut MBG", ("SALAH", "Purbaya Sebut MBG")),
+        ("HOAX: Klaim", ("HOAX", "Klaim")),
+        ("Megawati : Jangan Bongkar", (None, "Megawati : Jangan Bongkar")),
+        ("Bantah Hoaks, Kominfo Bicara", (None, "Bantah Hoaks, Kominfo Bicara")),
+    ],
+)
+def test_split_title_separates_label_from_claim(title, expected):
+    assert split_title(title) == expected

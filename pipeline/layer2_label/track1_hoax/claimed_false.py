@@ -15,7 +15,9 @@ from pipeline.hf import embed
 # Minimum cosine similarity between a post document and a false-rated claim to call the post claimed false.
 CLAIMED_FALSE_SIMILARITY = 0.85
 # Case-insensitive substrings of textual_rating that mark a claim false: false, misleading, fabricated or
-# manipulated (incl. partly false and AI-generated). Satire, missing context and unproven are NOT false.
+# manipulated (incl. partly false and AI-generated), slander (TurnBackHoax "FITNAH"), and scams (TurnBackHoax
+# "PENIPUAN": impostor links and accounts). "disinfo" also covers misspelt labels such as "DISINFOMASI".
+# Satire, missing context and unproven are NOT false.
 FALSE_RATING_TERMS = [
     "salah",
     "keliru",
@@ -24,7 +26,7 @@ FALSE_RATING_TERMS = [
     "tidak benar",
     "hoaks",
     "hoax",
-    "disinformasi",
+    "disinfo",
     "misinformasi",
     "palsu",
     "editan",
@@ -32,6 +34,10 @@ FALSE_RATING_TERMS = [
     "false",
     "misleading",
     "fabricated",
+    "penipuan",
+    "scam",
+    "fitnah",
+    "dimanipulasi",
     "manipulated",
     "altered",
 ]
