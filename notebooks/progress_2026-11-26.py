@@ -16,293 +16,499 @@ app = marimo.App(width="medium", layout_file="layouts/progress_2026-11-26.slides
 
 @app.cell(hide_code=True)
 def _():
-    import re
     from pathlib import Path
 
     import altair as alt
     import marimo as mo
     import pandas as pd
 
-    ROOT = Path(__file__).resolve().parent.parent
-    DATA = ROOT / "data"
-    EXPORT = DATA / "raw" / "brandwatch_export_indonesia_gelap.csv"
-    return DATA, EXPORT, alt, mo, pd, re
+    data = Path(__file__).resolve().parent.parent / "data"
+    return alt, data, mo, pd
 
 
 @app.cell(hide_code=True)
-def _(EXPORT, pd):
-    export_rows = pd.read_csv(EXPORT, header=5, usecols=["Content Source Name", "Date", "Engagement Type"], dtype=str)
-    export_rows["Date"] = pd.to_datetime(export_rows["Date"])
-    return (export_rows,)
+def _(data, pd):
+    export = pd.read_csv(
+        data / "raw" / "brandwatch_export_indonesia_gelap.csv",
+        header=5,
+        usecols=[
+            "Content Source Name", "Date", "Engagement Type", "Url",
+            "X Reply to", "Expanded URLs", "X Repost of", "Full Text",
+            "Subtype", "Media URLs", "X Likes", "X Reposts", "X Replies", "Impressions",
+        ],
+        dtype=str,
+    )
+    x_rows = export.loc[export["Content Source Name"].eq("X")]
+    dates = pd.to_datetime(x_rows["Date"], utc=True, format="mixed").dt.tz_convert("Asia/Jakarta")
+    days = dates.dt.tz_localize(None).dt.normalize()
+    calendar = pd.date_range(days.min(), days.max(), freq="D")
+    post_types = x_rows["Engagement Type"].map({"REPLY": "Replies", "QUOTE": "Quotes"}).fillna("Other")
+    daily_counts = pd.crosstab(days, post_types).reindex(
+        index=calendar, columns=["Replies", "Quotes", "Other"], fill_value=0
+    )
+    months = days.dt.to_period("M")
+    monthly_counts = daily_counts.groupby(daily_counts.index.to_period("M")).sum()
+    repost_rows = int(
+        (x_rows["Engagement Type"].eq("RETWEET") | x_rows["X Repost of"].notna()).sum()
+    )
+    x_rows = x_rows.assign(local_date=days, month=months, week=days.dt.to_period("W-SUN").dt.start_time)
+    return daily_counts, monthly_counts, repost_rows, x_rows
 
 
 @app.cell(hide_code=True)
-def _(DATA, pd):
-    media = pd.read_parquet(DATA / "layer1_prepare" / "download_media.parquet",
-                            columns=["post_id", "brandwatch_media_type", "media_url", "media_path", "media_type"])
-    merged = pd.read_parquet(DATA / "layer3_analyze" / "merge.parquet")
-    text_votes = pd.read_parquet(DATA / "layer2_label" / "track2_ai_generated" / "text_detector.parquet")
-    return media, merged, text_votes
-
-
-@app.cell(hide_code=True)
-def _(DATA, re):
-    done = re.compile(r"done  (\S+): (\d+) rows x \d+ columns in ([\d.]+)s")
-    runs = {}
-    for line in (DATA / "pipeline.log").read_text().splitlines():
-        match = done.search(line)
-        if match:
-            runs[match.group(1)] = (int(match.group(2)), float(match.group(3)))
-    image_rows, image_seconds = runs["layer1_prepare/image"]
-    # Full data: ~17,000 analysable images; everything but OCR scales from the sample to ~3.5 h.
-    ocr_hours = image_seconds / image_rows * 17000 / 3600
-    other_hours = 3.5
-    return image_rows, image_seconds, ocr_hours, other_hours, runs
+def _(data, pd):
+    pilot = pd.read_parquet(
+        data / "layer3_analyze" / "merge.parquet",
+        columns=[
+            "post_id", "claimed_false", "similar_to_known_hoax",
+            "brandwatch_media_type", "media_type", "audio_path",
+        ],
+    )
+    return (pilot,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    def tracker(active: str):
-        """Section tracker shown under each slide title: where this slide sits in the storyline."""
-        sections = ["A · Built", "B · Data", "C · Labels", "D · Full run"]
-        return mo.md(" &nbsp;›&nbsp; ".join(f"**{s}**" if s.startswith(active) else s for s in sections))
+    mo.md("""
+    # What circulated on X around the August 2025 DPR protests?
 
-    return (tracker,)
+    Which claims recurred? How did people share or contest them in replies and quotes?
+    Where can we verify whether AI was involved?
+
+    The August DPR protests are the focus. The study includes every X post
+    in the Brandwatch export, including posts from September and October.
+    We do not exclude posts by date or require a relevance label for inclusion.
+
+    **What we can report now:** export coverage and examples of measurement errors.
+    We cannot yet report how common false claims or AI-generated content were.
+    """)
+    return
 
 
 @app.cell(hide_code=True)
-def _(export_rows, merged, mo, ocr_hours, other_hours):
-    x_posts = int((export_rows["Content Source Name"] == "X").sum())
+def _(alt, daily_counts, mo):
+    quote_peak = daily_counts["Quotes"].idxmax()
+    reply_peak = daily_counts["Replies"].idxmax()
+    daily_series = daily_counts.rename_axis("date").reset_index().melt(
+        id_vars="date", var_name="post_type", value_name="rows"
+    )
+    daily_series["date_utc"] = daily_series["date"].dt.strftime("%Y-%m-%dT00:00:00Z")
+    chart = (
+        alt.Chart(daily_series)
+        .mark_bar()
+        .encode(
+            x=alt.X("date_utc:T", title="Post date in Jakarta time", scale=alt.Scale(type="utc"),
+                    axis=alt.Axis(format="%d %b", tickCount=7, labelAngle=0)),
+            y=alt.Y("rows:Q", title="X rows in the export", axis=alt.Axis(format=",d"), stack="zero"),
+            color=alt.Color("post_type:N", title="Post type", sort=["Replies", "Quotes", "Other"]),
+            tooltip=[
+                alt.Tooltip("date_utc:T", title="Post date", format="%d %b %Y", timeUnit="utcyearmonthdate"),
+                alt.Tooltip("post_type:N", title="Post type"),
+                alt.Tooltip("rows:Q", title="Rows", format=",d"),
+            ],
+        )
+        .properties(width="container", height=200)
+    )
+    mo.vstack([
+        mo.md(f"## Quotes peaked on {quote_peak:%d %B} and replies on {reply_peak:%d %B}"),
+        chart,
+        mo.md(f"""
+        The study includes all **{daily_counts.to_numpy().sum():,} X rows** from the
+        Brandwatch export. The chart covers {daily_counts.index.min():%d %B}
+        through {daily_counts.index.max():%d %B %Y}, using Jakarta dates.
+        These counts describe what the query captured, not how many posts were
+        about the protests or how much activity occurred across X.
+        """),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, monthly_counts):
+    month_rows = "\n    ".join(
+        f"| {month.strftime('%B %Y')} | {replies:,} | {quotes:,} | {other:,} | {replies + quotes + other:,} |"
+        for month, replies, quotes, other in monthly_counts.itertuples()
+    )
     mo.md(f"""
-    # We can run the full {x_posts:,} posts within days — but only after fixing the data scope and the labels
+    ## August accounts for most captured replies and quotes
 
-    **#IndonesiaGelap AI-generated hoax pipeline · progress update · 26 Nov 2026**
+    | Month, Jakarta time | Replies | Quotes | Other | All X rows |
+    | --- | ---: | ---: | ---: | ---: |
+    {month_rows}
 
-    | | Finding | Ask |
-    |---|---|---|
-    | **A · Built** | Every Miro box is code; the pipeline ran end to end on a 2,000-post sample | — |
-    | **B · Data** | The export is a different protest wave and lacks reposts, video audio and 1 of 3 fact-check sources | Re-scope or re-export |
-    | **C · Labels** | {int((merged["hoax_label"] == "hoax").sum())} "hoax" and {int((merged["ai_label"] == "ai_generated").sum())} "AI" labels in the sample are mostly false positives; spam and Grok replies were never planned | Calibrate; decide on spam and Grok |
-    | **D · Full run** | ~{ocr_hours + other_hours:.0f} h with today's OCR model; ~{ocr_hours / 3 + other_hours:.0f} h with a lighter one | Approve model |
+    The table uses Brandwatch's engagement type. **Other** includes rows without
+    a reply or quote label. These are counts of captured rows, not unique authors
+    or verified claims. All months are part of the same study corpus.
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo, tracker):
-    mo.vstack([
-        mo.md("## A · The plan is built: one Miro box = one code file, and it ran end to end on real data"),
-        tracker("A"),
-        mo.md(r"""
-    | Layer (Miro overview) | Boxes in code | Status |
-    |---|---|---|
-    | 1 · Collect and prepare posts | export, X filter*, download media, normalize, text / image / video, document, cluster, link | ran |
-    | 2 · Label each post six ways | 6 tracks, 17 boxes; every detector a 3-model ensemble with a 2-of-3 quorum | ran |
-    | 3 · Merge and analyze networks | merge, network analysis, RQ1a / RQ1b / RQ1c tables | ran |
-    | 4 · Ethics review, then publish | anonymize (salted hashes; URLs and text dropped) | ran; ethics review is human |
+def _(mo, pd, repost_rows, x_rows):
+    status_link = r"(?i)\bhttps?://(?:(?:www|mobile)\.)?(?:x\.com|twitter\.com)/[\w/]+?/status(?:es)?/([0-9]+)(?!\w)"
+    post_ids = x_rows["Url"].str.extract(status_link, expand=False).dropna()
+    reply_rows = x_rows.loc[x_rows["Engagement Type"].eq("REPLY")]
+    quote_rows = x_rows.loc[x_rows["Engagement Type"].eq("QUOTE")]
+    reply_parents = reply_rows["X Reply to"].str.extract(status_link, expand=False).dropna()
+    quote_links = quote_rows["Expanded URLs"].str.extractall(status_link)[0]
+    quote_own_ids = quote_links.index.get_level_values(0).map(post_ids)
+    quote_parents = quote_links.loc[quote_links.ne(quote_own_ids)].groupby(level=0, sort=False).first()
+    reply_rows_in_export = reply_parents.isin(post_ids)
+    quote_rows_in_export = quote_parents.isin(post_ids)
+    monthly_parent_coverage = pd.concat([
+        pd.DataFrame({
+            "month": rows["month"],
+            "post_type": post_type,
+            "has_parent_id": rows.index.isin(parents.index),
+            "parent_in_export": in_export.reindex(rows.index, fill_value=False),
+        })
+        for post_type, rows, parents, in_export in [
+            ("Replies", reply_rows, reply_parents, reply_rows_in_export),
+            ("Quotes", quote_rows, quote_parents, quote_rows_in_export),
+        ]
+    ]).groupby(["month", "post_type"], as_index=False).agg(
+        rows=("post_type", "size"),
+        linked=("has_parent_id", "sum"),
+        matched=("parent_in_export", "sum"),
+    )
+    mo.md(f"""
+    ## Most linked parents are missing from the export
 
-    \* not on the board: Brandwatch also returns YouTube, Facebook and Instagram.
-    Runs are atomic and resumable; 74 tests; 37 method papers cited.
-    """),
-    ])
-    return
+    | Interaction | Rows | With a parent ID | Parent also in export |
+    | --- | ---: | ---: | ---: |
+    | Reply | {len(reply_rows):,} | {len(reply_parents):,} | {reply_rows_in_export.sum():,} |
+    | Quote | {len(quote_rows):,} | {len(quote_parents):,} | {quote_rows_in_export.sum():,} |
+
+    For replies we use Brandwatch's reply-to field. For quotes we use the first X
+    post link in Expanded URLs that does not point to the quote itself. That link
+    is a candidate for the quoted post, not a verified link.
+
+    The export has **{repost_rows:,} X rows marked as reposts or carrying a repost
+    link**. That is a gap in the data, not evidence that nobody reposted.
+    """)
+    return (monthly_parent_coverage,)
 
 
 @app.cell(hide_code=True)
-def _(mo, tracker):
-    mo.vstack([
-        mo.md("## B · The data answers a different question than the RQ asks: it is the Aug 2025 DPR protests, not #IndonesiaGelap"),
-        tracker("B"),
-        mo.md(r"""
-    - The export is brand **"Fellowship Kanzia Gusti – Hoaxes Transformation"**, **31 Jul – 31 Oct 2025**
-    - Its posts are about DPR pay and allowances, `#BubarkanDPR`, the 25 August demonstration and Affan Kurniawan
-    - The #IndonesiaGelap wave and Komdigi's clarifications of it (USAID funding, paid protesters) are **Feb–Mar 2025**
-
-    **So what:** results on this export cannot be reported as #IndonesiaGelap findings.
-    """),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(alt, export_rows, media, mo, pd, tracker):
-    x_rows = export_rows[export_rows["Content Source Name"] == "X"]
-    listed = media[media["brandwatch_media_type"].isin(["photo", "video"])]
-    videos = listed[listed["brandwatch_media_type"] == "video"]
-    gaps = pd.DataFrame({
-        "signal": ["Reposts (track 4: coordination)", "Video audio (track 2: deepfake speech)",
-                   "Fact-check sources (track 1)"],
-        "available": [0, 0, 2 / 3],
-    })
-    gaps_chart = (
-        alt.Chart(gaps)
+def _(alt, mo, monthly_parent_coverage):
+    monthly_coverage = monthly_parent_coverage.assign(
+        month_label=monthly_parent_coverage["month"].dt.strftime("%b %Y"),
+        share=monthly_parent_coverage["matched"] / monthly_parent_coverage["rows"],
+    )
+    coverage_chart = (
+        alt.Chart(monthly_coverage.drop(columns="month"))
         .mark_bar()
         .encode(
-            x=alt.X("available:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1]), title="share available"),
-            y=alt.Y("signal:N", sort=None, title=None),
+            x=alt.X("month_label:N", title="Month, Jakarta time", sort=None, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("post_type:N", sort=["Replies", "Quotes"]),
+            y=alt.Y("share:Q", title="Share with parent in export", axis=alt.Axis(format="%"),
+                    scale=alt.Scale(domain=[0, 1])),
+            color=alt.Color("post_type:N", title="Post type", sort=["Replies", "Quotes"]),
+            tooltip=[
+                alt.Tooltip("month_label:N", title="Month"),
+                alt.Tooltip("post_type:N", title="Post type"),
+                alt.Tooltip("rows:Q", title="All rows of this type", format=",d"),
+                alt.Tooltip("linked:Q", title="Rows with parent ID", format=",d"),
+                alt.Tooltip("matched:Q", title="Rows with parent in export", format=",d"),
+                alt.Tooltip("share:Q", title="Share with parent in export", format=".1%"),
+            ],
         )
-        .properties(width=520, height=170, title="Three signals the Miro plan relies on are missing or partial in the export")
+        .properties(width="container", height=210)
     )
     mo.vstack([
-        mo.md("## B · The export also lacks three signals the plan relies on"),
-        tracker("B"),
-        gaps_chart,
-        mo.md(f"""
-    - **Reposts: 0** of {len(x_rows):,} X posts — the buzzer track's interaction network has no retweet edges
-    - **Video audio: none** — {len(videos)} sampled video posts carry only a thumbnail, so speech-to-text and the 3 audio deepfake models never run
-    - **Fact-checks: 2 of 3 sources** — Komdigi and Google Fact Check work; CekFakta is unreachable. Google's queries target Feb 2025 #IndonesiaGelap terms, so they need re-scoping too
-    """),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(alt, merged, mo, pd, tracker):
-    label_rows = []
-    for column, title in [("hoax_label", "Hoax"), ("ai_label", "AI-generated"), ("buzzer_label", "Buzzer")]:
-        label_rows += [{"label": title, "value": value, "posts": int(n)} for value, n in merged[column].value_counts().items()]
-    labels_chart = (
-        alt.Chart(pd.DataFrame(label_rows))
-        .mark_bar()
-        .encode(
-            x=alt.X("posts:Q", stack="normalize", axis=alt.Axis(format="%"), title="share of the 2,000 sampled posts"),
-            y=alt.Y("label:N", title=None),
-            color=alt.Color("value:N", title=None),
-            tooltip=["label", "value", "posts"],
-        )
-        .properties(width=520, height=140, title="Labels on the 2,000-post sample")
-    )
-    mo.vstack([
-        mo.md("## C · The labels are not valid yet: hoax and AI labels are mostly false positives, and spam is undefined"),
-        tracker("C"),
-        labels_chart,
+        mo.md("## Quotes point to posts in the export more often than replies do"),
+        coverage_chart,
         mo.md("""
-    Four causes, one per following slide: **hoax matching** is too loose · **AI-text detection** is unvalidated on Indonesian · **spam** and **Grok replies** have no place in the plan.
-    Buzzer and reply labels need whole threads, so the random sample cannot judge them.
-    """),
+        Each bar divides rows whose parent is in the export by **all captured
+        rows of that type and month**, including rows with no parent ID. Quote
+        parents are inferred from links. These rates measure what we can trace
+        in this export, not how often people reply or quote on X.
+        """),
     ])
     return
 
 
 @app.cell(hide_code=True)
-def _(merged, mo, tracker):
-    claimed = merged[merged["claimed_false"]][["full_text", "matched_fact_check_url"]].reset_index(drop=True)
-    claimed = claimed.assign(
-        full_text=claimed["full_text"].str.slice(0, 110),
-        matched_fact_check_url=claimed["matched_fact_check_url"].str.replace(
-            "https://www.komdigi.go.id/berita/berita-hoaks/detail/", "", regex=False),
-    ).rename(columns={"full_text": "post", "matched_fact_check_url": "matched Komdigi item"})
-    mo.vstack([
-        mo.md("## C1 · Hoax matching finds posts that look like a hoax title, not posts that repeat the claim"),
-        tracker("C"),
-        mo.md(f"""
-    - "Claimed false" (similarity ≥ 0.85): **{len(claimed)} posts, about 1 plausible** — e.g. a mourning post matched a Qur'an hoax
-    - "Similar to a known hoax" (≥ 0.70): **{int(merged["similar_to_known_hoax"].sum())} posts ({merged["similar_to_known_hoax"].mean():.0%})** — on-topic, but not hoaxes
-    """),
-        mo.ui.table(claimed, selection=None, pagination=False),
-    ])
-    return
+def _(alt, mo, pd, x_rows):
+    tags_by_post = (
+        x_rows["Full Text"]
+        .str.replace(r"(?i)https?://\S+|www\.\S+", " ", regex=True)
+        .str.findall(r"#\w+")
+        .explode()
+        .dropna()
+        .str.casefold()
+        .rename_axis("row").reset_index(name="hashtag")
+        .drop_duplicates()
+    )
+    top_hashtags = (
+        tags_by_post["hashtag"].value_counts()
+        .rename_axis("hashtag")
+        .reset_index(name="posts")
+        .sort_values(["posts", "hashtag"], ascending=[False, True])
+        .head(5)["hashtag"].tolist()
+    )
+    weekly_posts = x_rows["week"].value_counts().sort_index().rename("all_posts")
+    top_tag_posts = tags_by_post.loc[tags_by_post["hashtag"].isin(top_hashtags)]
+    tag_counts = pd.crosstab(top_tag_posts["row"].map(x_rows["week"]), top_tag_posts["hashtag"]).reindex(
+        index=weekly_posts.index, columns=top_hashtags, fill_value=0
+    )
+    hashtag_trends = (
+        tag_counts.rename_axis("week").reset_index()
+        .melt(id_vars="week", var_name="hashtag", value_name="tagged_posts")
+        .join(weekly_posts, on="week")
+    )
+    hashtag_trends["share"] = hashtag_trends["tagged_posts"] / hashtag_trends["all_posts"]
+    hashtag_trends["week_utc"] = hashtag_trends["week"].dt.strftime("%Y-%m-%dT00:00:00Z")
+    weekly_volume = weekly_posts.rename_axis("week").reset_index()
+    weekly_volume["week_utc"] = weekly_volume["week"].dt.strftime("%Y-%m-%dT00:00:00Z")
 
-
-@app.cell(hide_code=True)
-def _(merged, mo, text_votes, tracker):
-    flagged = text_votes[text_votes["media_signal"] == "synthetic"].merge(merged[["post_id", "full_text"]], on="post_id")
-    examples = flagged.assign(post=flagged["full_text"].str.slice(0, 120))[["post"]].head(6).reset_index(drop=True)
-    mo.vstack([
-        mo.md("## C2 · The AI-text detectors flag news headlines and trend-bait, because none is validated on Indonesian tweets"),
-        tracker("C"),
-        mo.md(f"""
-    - **{len(flagged)} of {len(text_votes)}** text posts voted AI by 2 of 3 models
-    - One of the three models is a German academic-writing detector; no Indonesian benchmark exists for the others
-    """),
-        mo.ui.table(examples, selection=None, pagination=False),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo, tracker):
-    mo.vstack([
-        mo.md("## C3 · Spam was never part of the plan, yet it is both noise and evidence"),
-        tracker("C"),
-        mo.md(r"""
-    The Miro board has no spam step. The sample has trend-hijacking spam riding protest hashtags:
-
-    > *"Guling tisu bubarkan DPR sontoloyo … trade \$AIO … WTS jasa buzzer exha #zonajajan #zonauang #jasabuzzer"*
-
-    - **Noise:** inflates volume, trips the AI-text detectors, mimics coordination in the buzzer score
-    - **Evidence:** a post *selling buzzer services* is direct evidence for RQ1b — filtering it out would remove the signal we study
-    """),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(DATA, mo, pd, re, tracker):
-    replies = pd.read_parquet(DATA / "layer2_label" / "track2_ai_generated" / "collect_replies.parquet",
-                              columns=["post_id", "parent_post_id", "author", "full_text"])
-    grok = replies[replies["author"].str.lower() == "grok"]
-    stances = pd.read_parquet(DATA / "layer2_label" / "track2_ai_generated" / "classify_replies.parquet")
-    grok_stances = stances[stances["reply_source"] == "grok"]
-    # Grok replies that talk about media authenticity: the Truth Arbiter role on media (Mei et al. 2026).
-    authenticity_terms = r"\b(?:AI|deepfake|palsu|manipulasi|rekayasa|editan)\b"
-    verdicts = grok[grok["full_text"].str.contains(authenticity_terms, regex=True)]
-    excerpts = []
-    for text in verdicts["full_text"].tail(3):
-        start = re.search(authenticity_terms, text).start()
-        excerpts.append("- *…" + " ".join(text[max(0, start - 70): start + 90].split()) + "…*")
-    mo.vstack([
-        mo.md(f"## C4 · Grok writes {len(grok) / len(replies):.0%} of replies; a few are real AI-detection evidence, most are not verdicts"),
-        tracker("C"),
-        mo.md(f"""
-    - **{len(grok)} of {len(replies)}** sampled replies are Grok. Per **Mei et al. (2026, *Grok in the Wild*)** only its **Truth Arbiter** role judges veracity; most of ours are **Information Provider** answers, yet our classifier read {int((grok_stances["reply_signal"] == "real").sum())} as "authentic" verdicts
-    - Only {len(verdicts)} Grok replies judge whether media is real or AI-made — and they flag real AI hoaxes (a deepfake Sahroni video, an AI photo of Sahroni):
-    """),
-        mo.md("\n".join(excerpts)),
-        mo.md("**Proposal:** code @grok exchanges into Mei et al.'s roles (LLM coder validated on human codes, κ = .60); use only Truth Arbiter verdicts. Open: is Grok's own output in scope for RQ1?"),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(alt, image_rows, image_seconds, mo, ocr_hours, other_hours, pd, runs, tracker):
-    timing = pd.DataFrame([(box, seconds / 60) for box, (rows, seconds) in runs.items()],
-                          columns=["box", "minutes"]).sort_values("minutes", ascending=False).head(5)
-    timing_chart = (
-        alt.Chart(timing)
-        .mark_bar()
-        .encode(x=alt.X("minutes:Q", title="minutes on the 2,000-post sample"), y=alt.Y("box:N", sort="-x", title=None))
-        .properties(width=520, height=170, title="Image OCR and captioning take most of the run time")
+    week_axis = alt.X("week_utc:T", scale=alt.Scale(type="utc"))
+    week_ticks = [
+        alt.DateTime(year=week.year, month=week.month, date=week.day, utc=True)
+        for week in weekly_volume["week"].iloc[::2]
+    ]
+    week_tooltip = alt.Tooltip("week_utc:T", title="Week of", format="%d %b %Y", timeUnit="utcyearmonthdate")
+    hashtag_plot = (
+        alt.Chart(hashtag_trends)
+        .mark_line(point=True)
+        .encode(
+            x=week_axis.axis(None),
+            y=alt.Y("share:Q", title="Share of weekly X posts", axis=alt.Axis(format="%")),
+            color=alt.Color("hashtag:N", title=None, sort=top_hashtags, legend=alt.Legend(orient="top", columns=3)),
+            tooltip=[
+                week_tooltip,
+                alt.Tooltip("hashtag:N", title="Hashtag"),
+                alt.Tooltip("tagged_posts:Q", title="Posts with hashtag", format=",d"),
+                alt.Tooltip("all_posts:Q", title="All X posts this week", format=",d"),
+                alt.Tooltip("share:Q", title="Weekly share", format=".1%"),
+            ],
+        )
+        .properties(height=140)
+    )
+    volume_plot = (
+        alt.Chart(weekly_volume)
+        .mark_bar(color="#718096")
+        .encode(
+            x=week_axis.title("Week starting Monday, Jakarta time").axis(format="%d %b", values=week_ticks, labelAngle=0),
+            y=alt.Y("all_posts:Q", title="All X posts", axis=alt.Axis(format="~s", tickCount=3)),
+            tooltip=[week_tooltip, alt.Tooltip("all_posts:Q", title="All X posts this week", format=",d")],
+        )
+        .properties(height=55)
     )
     mo.vstack([
-        mo.md(f"## D · The full run takes ~{ocr_hours + other_hours:.0f} h, mostly image OCR; a lighter model cuts it to ~{ocr_hours / 3 + other_hours:.0f} h"),
-        tracker("D"),
-        timing_chart,
-        mo.md(f"""
-    - OCR + caption: {image_seconds / image_rows:.1f} s per image × ~17,000 analysable images in the full data
-    - Everything else: roughly 3–4 h
-    - Runs resume where they stopped, so a multi-day run is safe to interrupt
-    """),
+        mo.md(f"## `{top_hashtags[0]}` was the most-used hashtag in the export"),
+        alt.vconcat(hashtag_plot, volume_plot, spacing=6).resolve_scale(x="shared")
+        .configure_view(continuousWidth=1100),
+        mo.md("""
+        The five hashtags are ranked by how many posts used them across the export.
+        We count each hashtag once per post, ignoring case, and divide by all X
+        posts that week, including posts without hashtags. The first and last
+        weeks are partial. Hover over a point for its raw count and denominator.
+        Hashtags do not tell us what people believed or whether they coordinated.
+        """),
     ])
+    return hashtag_trends, top_hashtags, weekly_posts
+
+
+@app.cell(hide_code=True)
+def _(mo, pilot):
+    mo.md(f"""
+    ## A high similarity score can link two different claims
+
+    The {len(pilot):,}-post pilot tested the method. It is not a labeled
+    sample for estimating prevalence.
+
+    | Retrieval signal | Pilot posts |
+    | --- | ---: |
+    | Cosine similarity of at least 0.70 | {pilot["similar_to_known_hoax"].sum():,} |
+    | Cosine similarity of at least 0.85 | {pilot["claimed_false"].sum():,} |
+
+    One high-scoring post mourned Affan Kurniawan. Its candidate fact-check
+    addressed an unrelated claim about missing Qur'an verses. A related word
+    or topic does not make it the same claim.
+
+    Use the score to find candidates. Check whether the post asserts the same
+    proposition that the fact-check addresses. Code corrections, questions, and
+    cases with too little evidence separately. Review unflagged posts too if the
+    study needs a prevalence estimate.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(data, mo, pd, pilot):
+    text_votes = pd.read_parquet(
+        data / "layer2_label" / "track2_ai_generated" / "text_detector.parquet",
+        columns=["post_id", "media_signal"],
+    )
+    scored_posts = text_votes.loc[text_votes["post_id"].isin(pilot["post_id"])]
+    flagged = scored_posts["media_signal"].eq("synthetic").sum()
+    listed_videos = pilot.loc[pilot["brandwatch_media_type"].eq("video")]
+    videos_processed = listed_videos["media_type"].eq("video").sum()
+    audio_available = listed_videos["audio_path"].notna().sum()
+    mo.md(f"""
+    ## Detector votes do not establish who wrote a post
+
+    The text models voted synthetic on **{flagged:,} of {len(scored_posts):,}**
+    pilot text posts they scored. They did not score replies. The vote does
+    not establish authorship. One model was trained to distinguish AI from human
+    writing in German academic text, not short Indonesian posts.
+
+    The export listed {len(listed_videos):,} pilot posts as videos.
+    The pipeline processed {videos_processed:,} as video and had an audio path for
+    {audio_available:,}. We cannot judge speech authenticity when the audio is missing.
+
+    Record AI involvement as unknown unless there is independent evidence. If the
+    research needs detector scores, test them on known-origin Indonesian social
+    posts first, with topics and generators held out.
+    """)
+    return
+
+@app.cell(hide_code=True)
+def _(data, mo, pd, pilot):
+    replies = pd.read_parquet(
+        data / "layer2_label" / "track2_ai_generated" / "collect_replies.parquet",
+        columns=["post_id", "author"],
+    )
+    pilot_replies = replies.loc[replies["post_id"].isin(pilot["post_id"])]
+    grok_replies = pilot_replies["author"].str.casefold().eq("grok").sum()
+    mo.md(f"""
+    ## Keep spam and Grok replies separate from claim verdicts
+
+    **Spam:** Label unrelated promotions that use protest hashtags for reach.
+    Keep spam available for studying promotion and circulation, but report it
+    separately from posts making claims about the protests. A protest hashtag
+    or an ad for promotion services does not establish coordination.
+
+    **Grok:** The pilot contains {grok_replies:,} Grok replies among
+    {len(pilot_replies):,} stored replies. That is a reply count, not a verdict
+    count. Use the parent post, prompt, and reply to code Grok's role as described
+    in [Mei and colleagues' study](https://arxiv.org/html/2602.11286v2#S4.SS2). Record explicit
+    judgments about a specific claim or image as Grok's judgments, not
+    independent fact-checks.
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    ## Decisions for today: one per pillar, in the order they block the full run
+    mo.md("""
+    ## One reviewed sample can support all three research questions
 
-    | Pillar | Decision | Recommendation |
-    |---|---|---|
-    | **B · Data** | Re-scope the RQ to the Aug–Oct 2025 DPR protests, or request a Feb–Mar 2025 #IndonesiaGelap export | Request the export; it also tests whether Brandwatch can include reposts |
-    | **C · Labels** | How to treat spam | Label it as its own category: keeps the buzzer evidence, stops it polluting other labels |
-    | **C · Labels** | How to validate hoax and AI labels | Hand-label ~100 posts; calibrate the hoax cutoffs; report text AI detection as weak evidence |
-    | **C · Labels** | How to use Grok replies | Code @grok exchanges into Mei et al.'s roles; keep only Truth Arbiter verdicts; decide whether Grok's own output is in RQ1 |
-    | **D · Full run** | OCR model | Florence-2-base for the full run |
+    | Question | What to measure after review |
+    | --- | --- |
+    | RQ1a · Prevalence | Weight the coded sample to estimate the share of posts that assert a debunked claim in this export. Report unresolved claims and unknown AI provenance separately. Do not treat unknowns as negatives. |
+    | RQ1b · Spread | Start with confirmed claims and trace replies and quotes found in the export. Compare cases with documented AI and non-AI origins only if both groups have enough cases. Missing parents and repost records rule out comparisons of full cascades. |
+    | RQ1c · Narratives and traction | Group posts by the claim they make, not just by the hashtags they use. Compare recorded engagement and explicit promotion signals. An ad or solicitation does not establish revenue. |
 
-    **Next:** re-scope the Google Fact Check queries · hand-labelling sheet for C · rerun the sample, then the full data
+    Keep all X posts in the study, including spam and off-topic posts. The
+    following slides define the codes and draw the sample. Human review is
+    deferred, so these are analysis plans, not findings.
     """)
     return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Coding guide: separate claims, evidence, and unknowns
+
+    | Field | What to record |
+    | --- | --- |
+    | Claim and stance | State the proposition. Code whether the post asserts, repeats without endorsing, questions, or corrects it. Use **no claim** or **unclear** where appropriate. |
+    | Fact-check result | Code **debunked same claim** only if the post asserts the proposition the fact-check debunks. Save the source link. Distinguish **no match found** from **insufficient evidence**. No match is not proof that a claim is true. |
+    | AI provenance | Code **documented AI**, **documented non-AI**, or **unknown**. Save the evidence and note whether it applies to text, image, or video. Detector scores and Grok replies alone do not establish provenance. |
+    | Narrative and promotion | Name the theme in the post's claim. Record whether it advertises, solicits payment, or shows another explicit promotion or monetization signal. Keep spam as a separate label. |
+
+    Review the available post, media, and thread context together. Mark missing
+    evidence rather than guessing. When review resumes, have two reviewers
+    independently code the same small batch, then resolve disagreements and
+    freeze the guide before labeling the rest.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, pd, x_rows):
+    from random import Random
+
+    sampling_seed = 20250825
+    rng = Random(sampling_seed)
+    target_per_stratum = 25
+    frame = x_rows.assign(
+        export_format=x_rows["Subtype"].replace({"photo": "Photo", "video": "Video"}).fillna("Not specified")
+    )
+    metadata = [
+        "month", "export_format", "local_date", "Url", "Full Text", "Media URLs",
+        "Engagement Type", "X Reply to", "Expanded URLs", "X Repost of",
+        "X Likes", "X Reposts", "X Replies", "Impressions",
+    ]
+    sampled_groups = []
+    for _, group in frame.groupby(["month", "export_format"], sort=True):
+        ordered = group.sort_values("Url", kind="stable")
+        population = len(ordered)
+        drawn = min(target_per_stratum, population)
+        selected = ordered.iloc[sorted(rng.sample(range(population), drawn))]
+        sampled_groups.append(selected[metadata].assign(
+            stratum_posts=population,
+            stratum_sampled=drawn,
+            inclusion_probability=drawn / population,
+            sample_weight=population / drawn,
+        ))
+
+    review_sample = pd.concat(sampled_groups, ignore_index=True)
+    review_sample.insert(0, "sample_id", range(1, len(review_sample) + 1))
+    coding_fields = [
+        "claim", "claim_stance", "fact_check_result", "fact_check_url", "ai_provenance",
+        "ai_evidence", "narrative", "promotion_monetization", "spam", "notes",
+    ]
+    review_sample[coding_fields] = ""
+    strata = review_sample[["month", "export_format", "stratum_sampled", "stratum_posts"]].drop_duplicates()
+    allocation_table = strata.assign(
+        allocation=[
+            f"{drawn:,} / {population:,}"
+            for drawn, population in zip(strata["stratum_sampled"], strata["stratum_posts"], strict=True)
+        ],
+    ).pivot(index="month", columns="export_format", values="allocation").fillna("0 / 0")
+    allocation_rows = "\n    ".join(
+        f"| {month:%b %Y} | " + " | ".join(allocations) + " |"
+        for month, *allocations in allocation_table.itertuples(name=None)
+    )
+    allocation_header = " | ".join(allocation_table.columns)
+    allocation_alignment = " | ".join(["---:"] * len(allocation_table.columns))
+
+    def review_csv():
+        # Prevent exported post text from becoming a formula in spreadsheet apps.
+        text_columns = review_sample.select_dtypes(include=["str", "object"]).columns
+        safe = review_sample.copy()
+        for column in text_columns:
+            safe[column] = safe[column].str.replace(r"^([\t\r\n]|\s*[=+\-@])", r"'\1", regex=True)
+        return safe.to_csv(index=False).encode("utf-8")
+
+    mo.vstack([
+        mo.md(f"""
+        ## The review sample covers every month and export format
+
+        We drew **{len(review_sample):,} posts** from all **{len(frame):,} X posts**
+        without using detector flags. Within each month and Brandwatch media
+        subtype, we sorted by post URL, then drew up to {target_per_stratum} posts
+        without replacement with seed `{sampling_seed}`. A blank subtype means
+        Brandwatch did not specify a format. It does not mean text only.
+        """),
+        mo.md(f"""
+        | Month | {allocation_header} |
+        | --- | {allocation_alignment} |
+        {allocation_rows}
+
+        Cells show posts drawn / posts in the export.
+
+        For estimates about the export, each reviewed post represents its stratum's
+        export count divided by its sample count. Set a precision target before
+        expanding the sample or reporting prevalence.
+        """),
+        mo.download(review_csv, filename="dpr-review-sample.csv", label="Download private review sample"),
+    ])
+    return review_csv, review_sample, strata
 
 
 if __name__ == "__main__":
