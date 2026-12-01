@@ -77,7 +77,8 @@ def _(mo):
 
     The August DPR protests are the focus. The study includes every X post
     in the Brandwatch export, including posts from September and October.
-    We do not exclude posts by date or require a relevance label for inclusion.
+    We do not exclude posts by date. Reviewers code whether each post is about
+    the protests, but that code does not remove posts from the study.
 
     **What we can report now:** export coverage and examples of measurement errors.
     We cannot yet report how common false claims or AI-generated content were.
@@ -397,7 +398,7 @@ def _(mo):
 
     | Question | What to measure after review |
     | --- | --- |
-    | RQ1a · Prevalence | Weight the coded sample to estimate the share of posts that assert a debunked claim in this export. Report unresolved claims and unknown AI provenance separately. Do not treat unknowns as negatives. |
+    | RQ1a · Prevalence | Weight the coded sample to estimate the share of posts that assert a debunked claim, across the export and among posts coded as about the protests. Report unresolved claims and unknown AI provenance separately. Do not treat unknowns as negatives. |
     | RQ1b · Spread | Start with confirmed claims and trace replies and quotes found in the export. Compare cases with documented AI and non-AI origins only if both groups have enough cases. Missing parents and repost records rule out comparisons of full cascades. |
     | RQ1c · Narratives and traction | Group posts by the claim they make, not just by the hashtags they use. Compare recorded engagement and explicit promotion signals. An ad or solicitation does not establish revenue. |
 
@@ -415,6 +416,7 @@ def _(mo):
 
     | Field | What to record |
     | --- | --- |
+    | Protest scope | Code **yes** if the post refers to the August 2025 DPR protests: the allowance dispute that triggered them, the demonstrations, policing and casualties, or the demands and responses that followed. Otherwise code **no**, or **unclear** if the post's context cannot be resolved. Out-of-scope posts stay in the sample. |
     | Claim and stance | State the proposition. Code whether the post asserts, repeats without endorsing, questions, or corrects it. Use **no claim** or **unclear** where appropriate. |
     | Fact-check result | Code **debunked same claim** only if the post asserts the proposition the fact-check debunks. Save the source link. Distinguish **no match found** from **insufficient evidence**. No match is not proof that a claim is true. |
     | AI provenance | Code **documented AI**, **documented non-AI**, or **unknown**. Save the evidence and note whether it applies to text, image, or video. Detector scores and Grok replies alone do not establish provenance. |
@@ -434,7 +436,8 @@ def _(mo, pd, x_rows):
 
     sampling_seed = 20250825
     rng = Random(sampling_seed)
-    target_per_stratum = 25
+    august_per_stratum = 50
+    other_per_stratum = 12
     frame = x_rows.assign(
         export_format=x_rows["Subtype"].replace({"photo": "Photo", "video": "Video"}).fillna("Not specified")
     )
@@ -444,10 +447,11 @@ def _(mo, pd, x_rows):
         "X Likes", "X Reposts", "X Replies", "Impressions",
     ]
     sampled_groups = []
-    for _, group in frame.groupby(["month", "export_format"], sort=True):
+    for (_month, _), group in frame.groupby(["month", "export_format"], sort=True):
         ordered = group.sort_values("Url", kind="stable")
         population = len(ordered)
-        drawn = min(target_per_stratum, population)
+        target = august_per_stratum if _month == pd.Period("2025-08", "M") else other_per_stratum
+        drawn = min(target, population)
         selected = ordered.iloc[sorted(rng.sample(range(population), drawn))]
         sampled_groups.append(selected[metadata].assign(
             stratum_posts=population,
@@ -459,7 +463,7 @@ def _(mo, pd, x_rows):
     review_sample = pd.concat(sampled_groups, ignore_index=True)
     review_sample.insert(0, "sample_id", range(1, len(review_sample) + 1))
     coding_fields = [
-        "claim", "claim_stance", "fact_check_result", "fact_check_url", "ai_provenance",
+        "in_scope", "claim", "claim_stance", "fact_check_result", "fact_check_url", "ai_provenance",
         "ai_evidence", "narrative", "promotion_monetization", "spam", "notes",
     ]
     review_sample[coding_fields] = ""
@@ -487,12 +491,13 @@ def _(mo, pd, x_rows):
 
     mo.vstack([
         mo.md(f"""
-        ## The review sample covers every month and export format
+        ## The review sample concentrates on August and still covers every month and format
 
         We drew **{len(review_sample):,} posts** from all **{len(frame):,} X posts**
         without using detector flags. Within each month and Brandwatch media
-        subtype, we sorted by post URL, then drew up to {target_per_stratum} posts
-        without replacement with seed `{sampling_seed}`. A blank subtype means
+        subtype, we sorted by post URL, then drew without replacement with seed
+        `{sampling_seed}`: up to {august_per_stratum} posts per August stratum and
+        {other_per_stratum} per stratum in other months. A blank subtype means
         Brandwatch did not specify a format. It does not mean text only.
         """),
         mo.md(f"""
