@@ -411,27 +411,54 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md("""
+    coding_guide = [
+        ("in_scope", ["yes", "no", "unclear"],
+         "**yes** if the post refers to the August 2025 DPR protests: the allowance dispute that triggered them, "
+         "the demonstrations, policing and casualties, or the demands and responses that followed. "
+         "**unclear** if the post's context cannot be resolved. Out-of-scope posts stay in the sample."),
+        ("spam", ["yes", "no", "unclear"],
+         "**yes** if the post promotes something unrelated to the protests, such as an ad that uses a protest "
+         "hashtag for reach. A protest hashtag alone is not spam."),
+        ("claim", None, "The proposition the post makes. Leave blank if it makes none."),
+        ("claim_stance", ["asserts", "repeats without endorsing", "questions", "corrects", "no claim", "unclear"],
+         "How the post treats the claim."),
+        ("fact_check_result", ["debunked same claim", "no match found", "insufficient evidence", "not applicable"],
+         "**debunked same claim** if a published fact-check debunks the proposition in `claim`. A post counts as "
+         "a hoax only if its stance is also **asserts**. **no match found** is not proof that a claim is true. "
+         "**insufficient evidence** if the claim cannot be compared with a fact-check. **not applicable** if the "
+         "stance is **no claim**."),
+        ("fact_check_url", None, "The fact-check link for **debunked same claim**."),
+        ("ai_provenance", ["documented AI", "documented non-AI", "unknown"],
+         "Detector scores and Grok replies alone do not establish provenance."),
+        ("ai_evidence", None, "The evidence for a documented code, and whether it applies to text, image, or video."),
+        ("narrative", None, "The theme of the post's claim."),
+        ("promotion_monetization", ["yes", "no", "unclear"],
+         "**yes** if the post advertises, solicits payment, or shows another explicit promotion or monetization "
+         "signal. Name the type in `notes`. An ad or solicitation does not establish revenue."),
+        ("notes", None, "Anything a second reviewer needs, including missing evidence."),
+    ]
+    coding_values = {column: values for column, values, _ in coding_guide if values}
+    coding_fields = [column for column, _, _ in coding_guide]
+    guide_rows = "\n    ".join(
+        f"| `{column}` | {' / '.join(f'`{value}`' for value in values) if values else 'free text'} | {rule} |"
+        for column, values, rule in coding_guide
+    )
+    mo.md(f"""
     ## Coding guide: separate claims, evidence, and unknowns
 
-    | Field | What to record |
-    | --- | --- |
-    | Protest scope | Code **yes** if the post refers to the August 2025 DPR protests: the allowance dispute that triggered them, the demonstrations, policing and casualties, or the demands and responses that followed. Otherwise code **no**, or **unclear** if the post's context cannot be resolved. Out-of-scope posts stay in the sample. |
-    | Claim and stance | State the proposition. Code whether the post asserts, repeats without endorsing, questions, or corrects it. Use **no claim** or **unclear** where appropriate. |
-    | Fact-check result | Code **debunked same claim** only if the post asserts the proposition the fact-check debunks. Save the source link. Distinguish **no match found** from **insufficient evidence**. No match is not proof that a claim is true. |
-    | AI provenance | Code **documented AI**, **documented non-AI**, or **unknown**. Save the evidence and note whether it applies to text, image, or video. Detector scores and Grok replies alone do not establish provenance. |
-    | Narrative and promotion | Name the theme in the post's claim. Record whether it advertises, solicits payment, or shows another explicit promotion or monetization signal. Keep spam as a separate label. |
+    | Column | Codes | Rule |
+    | --- | --- | --- |
+    {guide_rows}
 
     Review the available post, media, and thread context together. Mark missing
-    evidence rather than guessing. When review resumes, have two reviewers
-    independently code the same small batch, then resolve disagreements and
-    freeze the guide before labeling the rest.
+    evidence rather than guessing. Type codes exactly as listed; the agreement
+    check rejects anything else.
     """)
-    return
+    return coding_fields, coding_values
 
 
 @app.cell(hide_code=True)
-def _(mo, pd, x_rows):
+def _(coding_fields, mo, pd, x_rows):
     from random import Random
 
     sampling_seed = 20250825
@@ -462,10 +489,6 @@ def _(mo, pd, x_rows):
 
     review_sample = pd.concat(sampled_groups, ignore_index=True)
     review_sample.insert(0, "sample_id", range(1, len(review_sample) + 1))
-    coding_fields = [
-        "in_scope", "claim", "claim_stance", "fact_check_result", "fact_check_url", "ai_provenance",
-        "ai_evidence", "narrative", "promotion_monetization", "spam", "notes",
-    ]
     review_sample[coding_fields] = ""
     strata = review_sample[["month", "export_format", "stratum_sampled", "stratum_posts"]].drop_duplicates()
     allocation_table = strata.assign(
@@ -481,11 +504,10 @@ def _(mo, pd, x_rows):
     allocation_header = " | ".join(allocation_table.columns)
     allocation_alignment = " | ".join(["---:"] * len(allocation_table.columns))
 
-    def review_csv():
+    def spreadsheet_csv(rows):
         # Prevent exported post text from becoming a formula in spreadsheet apps.
-        text_columns = review_sample.select_dtypes(include=["str", "object"]).columns
-        safe = review_sample.copy()
-        for column in text_columns:
+        safe = rows.copy()
+        for column in safe.select_dtypes(include=["str", "object"]).columns:
             safe[column] = safe[column].str.replace(r"^([\t\r\n]|\s*[=+\-@])", r"'\1", regex=True)
         return safe.to_csv(index=False).encode("utf-8")
 
@@ -511,9 +533,140 @@ def _(mo, pd, x_rows):
         export count divided by its sample count. Set a precision target before
         expanding the sample or reporting prevalence.
         """),
-        mo.download(review_csv, filename="dpr-review-sample.csv", label="Download private review sample"),
+        mo.download(lambda: spreadsheet_csv(review_sample), filename="dpr-review-sample.csv",
+                    label="Download private review sample"),
     ])
-    return review_csv, review_sample, strata
+    return review_sample, spreadsheet_csv, strata
+
+
+@app.cell(hide_code=True)
+def _(coding_values, mo, review_sample, spreadsheet_csv):
+    calibration_seed = 20250828
+    calibration_per_stratum = 4
+    overlap_seed = 20250831
+    overlap_share = 0.2
+    kappa_target = 0.7
+    calibration_batch = (
+        review_sample.groupby(["month", "export_format"], sort=True)
+        .sample(n=calibration_per_stratum, random_state=calibration_seed)
+        .sort_values("sample_id")
+    )
+    overlap_batch = (
+        review_sample.drop(calibration_batch.index)
+        .sample(frac=overlap_share, random_state=overlap_seed)
+        .sort_values("sample_id")
+    )
+    mo.vstack([
+        mo.md(f"""
+        ## Two reviewers code the same {len(calibration_batch)} posts before anyone codes the rest
+
+        We drew {calibration_per_stratum} posts from each month and format in the
+        review sample with seed `{calibration_seed}`. Each reviewer codes their own
+        copy without discussing it. Cohen's kappa then compares the two reviewers on
+        each of the {len(coding_values)} columns with fixed codes, correcting for
+        agreement expected by chance.
+
+        Freeze the guide when no column falls below κ = {kappa_target}, then resolve
+        the disagreements and code the remaining posts. A column where both
+        reviewers used a single code agrees fully but has no κ, so it does not
+        block freezing. If a column falls short, revise its rule and run a new
+        calibration round on different posts. Calibration posts stay in the review
+        sample; recode them under the frozen guide.
+
+        Rare codes may not appear in so few posts. During full coding, both
+        reviewers independently code an overlap batch of **{len(overlap_batch)}
+        posts**, {overlap_share:.0%} of the rest, drawn with seed `{overlap_seed}`.
+        Run the same check on it. If a column falls below the target there, revise
+        its rule and recode that column for every post coded so far.
+        """),
+        mo.download(lambda: spreadsheet_csv(calibration_batch), filename="dpr-calibration-batch.csv",
+                    label="Download private calibration batch"),
+        mo.download(lambda: spreadsheet_csv(overlap_batch), filename="dpr-overlap-batch.csv",
+                    label="Download private overlap batch"),
+    ])
+    return calibration_batch, kappa_target, overlap_batch
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    coded_a = mo.ui.file(filetypes=[".csv"], label="Reviewer A's coded batch")
+    coded_b = mo.ui.file(filetypes=[".csv"], label="Reviewer B's coded batch")
+    mo.vstack([coded_a, coded_b])
+    return coded_a, coded_b
+
+
+@app.cell(hide_code=True)
+def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, overlap_batch, pd):
+    from io import BytesIO
+
+    mo.stop(not (coded_a.value and coded_b.value), mo.md("Upload both reviewers' coded CSVs to compute agreement."))
+    batch_ids = {
+        "calibration": set(calibration_batch["sample_id"].astype(str)),
+        "overlap": set(overlap_batch["sample_id"].astype(str)),
+    }
+    accepted_codes = {column: {value.casefold() for value in values} for column, values in coding_values.items()}
+
+    def read_codes(upload):
+        name = upload.name()
+        rows = pd.read_csv(BytesIO(upload.contents()), dtype=str, keep_default_na=False)
+        missing = sorted({"sample_id", *coding_values} - set(rows.columns))
+        mo.stop(bool(missing), mo.md(f"`{name}` is missing columns: {', '.join(missing)}"))
+        rows = rows.set_index("sample_id")
+        batch = next((label for label, ids in batch_ids.items() if set(rows.index) == ids), None)
+        mo.stop(
+            rows.index.duplicated().any() or batch is None,
+            mo.md(f"`{name}` does not contain exactly the sample IDs of the calibration or overlap batch."),
+        )
+        codes = rows[list(coding_values)].apply(lambda column: column.str.strip().str.casefold())
+        invalid = [
+            f"- sample {sample_id}, `{column}`: `{value or '(blank)'}`"
+            for column, accepted in accepted_codes.items()
+            for sample_id, value in codes.loc[~codes[column].isin(accepted), column].items()
+        ]
+        mo.stop(bool(invalid), mo.md(f"`{name}` has codes outside the guide:\n\n" + "\n".join(invalid)))
+        codes.index = codes.index.astype(int)
+        return codes.sort_index(), batch
+
+    def column_agreement(a, b):
+        observed = a.eq(b).mean()
+        expected = sum(a.eq(code).mean() * b.eq(code).mean() for code in set(a) | set(b))
+        if expected == 1:
+            return observed, None, "one shared code: does not block"
+        kappa = (observed - expected) / (1 - expected)
+        return observed, kappa, "meets target" if kappa >= kappa_target else "below target"
+
+    codes_a, batch_a = read_codes(coded_a)
+    codes_b, batch_b = read_codes(coded_b)
+    mo.stop(batch_a != batch_b, mo.md("The two files come from different batches."))
+    agreement = {column: column_agreement(codes_a[column], codes_b[column]) for column in coding_values}
+    below = sum(status == "below target" for _, _, status in agreement.values())
+    agreement_table = "\n        ".join(
+        f"| `{column}` | {observed:.0%} | {'n/a' if kappa is None else f'{kappa:.2f}'} | {status} |"
+        for column, (observed, kappa, status) in agreement.items()
+    )
+    disagreements = (
+        codes_a.compare(codes_b, result_names=("reviewer_a", "reviewer_b"))
+        .stack(level=0, future_stack=True).dropna(how="all")
+        .rename_axis(["sample_id", "column"]).reset_index()
+    )
+    headline = (
+        f"No column falls below κ = {kappa_target} on the {batch_a} batch" if below == 0
+        else f"{below} of {len(coding_values)} columns fall below κ = {kappa_target} on the {batch_a} batch"
+    )
+    mo.vstack([
+        mo.md(f"""
+        ## {headline}
+
+        | Column | Raw agreement | Cohen's κ | Status |
+        | --- | ---: | ---: | --- |
+        {agreement_table}
+
+        {len(disagreements):,} coded cells disagree. Resolve each one, and revise
+        the rule of any column below the target, as the batch slide describes.
+        """),
+        mo.ui.table(disagreements, selection=None),
+    ])
+    return
 
 
 if __name__ == "__main__":
