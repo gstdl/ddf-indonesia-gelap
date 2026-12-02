@@ -59,8 +59,9 @@ def _(data, pd):
 
 @app.cell(hide_code=True)
 def _(data, pd):
+    # The 2,000-post pilot run's tables, copied to data/pilot_2000/ before the full-export run replaced them.
     pilot = pd.read_parquet(
-        data / "layer3_analyze" / "merge.parquet",
+        data / "pilot_2000" / "layer3_analyze" / "merge.parquet",
         columns=[
             "post_id", "claimed_false", "similar_to_known_hoax",
             "brandwatch_media_type", "media_type", "audio_path",
@@ -341,7 +342,7 @@ def _(mo, pilot):
 @app.cell(hide_code=True)
 def _(data, mo, pd, pilot):
     text_votes = pd.read_parquet(
-        data / "layer2_label" / "track2_ai_generated" / "text_detector.parquet",
+        data / "pilot_2000" / "layer2_label" / "track2_ai_generated" / "text_detector.parquet",
         columns=["post_id", "media_signal"],
     )
     scored_posts = text_votes.loc[text_votes["post_id"].isin(pilot["post_id"])]
@@ -370,7 +371,7 @@ def _(data, mo, pd, pilot):
 @app.cell(hide_code=True)
 def _(data, mo, pd, pilot):
     replies = pd.read_parquet(
-        data / "layer2_label" / "track2_ai_generated" / "collect_replies.parquet",
+        data / "pilot_2000" / "layer2_label" / "track2_ai_generated" / "collect_replies.parquet",
         columns=["post_id", "author"],
     )
     pilot_replies = replies.loc[replies["post_id"].isin(pilot["post_id"])]

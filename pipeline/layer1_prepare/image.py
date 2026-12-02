@@ -8,8 +8,13 @@ Output: image posts (media_type == "image") plus
     media_text         non-empty OCR and caption joined with "\n", NaN when both are empty
     keyframe_paths     NaN
     audio_path         NaN
+
+Images are processed one at a time and closed afterwards, so memory does not grow with the number of images.
+Results are saved to CHECKPOINT every CHECKPOINT_EVERY images; a stopped run resumes from there instead of
+starting over. Checkpoint rows are keyed by image file and Florence revision, so a model change starts afresh.
 """
 
+import os
 from functools import cache
 
 import imagehash
@@ -28,6 +33,11 @@ FLORENCE_REVISION = "4271c66b88cdbc05735372ec13b2360108de5317"
 FLORENCE_MAX_NEW_TOKENS = 1024
 # Beam search width (deterministic decoding).
 FLORENCE_NUM_BEAMS = 3
+# Results so far, saved while the box runs so that a stopped run can resume.
+CHECKPOINT = DATA / "layer1_prepare" / "image.checkpoint.parquet"
+# Images processed between checkpoint saves.
+CHECKPOINT_EVERY = 100
+CHECKPOINT_COLUMNS = ["media_path", "florence_revision", "phash", "media_ocr", "media_caption"]
 
 
 @cache
@@ -53,17 +63,45 @@ def join_texts(*texts: str) -> str | None:
     return "\n".join(present) if present else None
 
 
+def describe_file(path: str) -> dict:
+    """Checkpoint row for one image file under data/: pHash, OCR and caption. The file is closed afterwards."""
+    with Image.open(DATA / path) as image:
+        return {
+            "media_path": path,
+            "florence_revision": FLORENCE_REVISION,
+            "phash": str(imagehash.phash(image)),
+            "media_ocr": describe(image, "<OCR>") or None,
+            "media_caption": describe(image, "<CAPTION>") or None,
+        }
+
+
+def save_checkpoint(rows: list[dict]) -> None:
+    """Write the rows so far atomically: a stop during the write never leaves a partial checkpoint."""
+    tmp_path = CHECKPOINT.with_name(CHECKPOINT.name + ".tmp")
+    pd.DataFrame(rows, columns=CHECKPOINT_COLUMNS).to_parquet(tmp_path, index=False)
+    os.replace(tmp_path, CHECKPOINT)
+
+
 def run(posts: pd.DataFrame) -> pd.DataFrame:
     images = posts[posts["media_type"] == "image"]
-    opened = [Image.open(DATA / path) for path in images["media_path"]]
-    ocr = [describe(image, "<OCR>") or None for image in progress(opened, "image OCR")]
-    caption = [describe(image, "<CAPTION>") or None for image in progress(opened, "image caption")]
+    rows = []
+    if CHECKPOINT.exists():
+        saved = pd.read_parquet(CHECKPOINT)
+        rows = saved[saved["florence_revision"] == FLORENCE_REVISION].to_dict("records")
+    done = {row["media_path"] for row in rows}
+    todo = [path for path in dict.fromkeys(images["media_path"]) if path not in done]
+    for count, path in enumerate(progress(todo, "image OCR and caption"), start=1):
+        rows.append(describe_file(path))
+        if count % CHECKPOINT_EVERY == 0 or count == len(todo):
+            save_checkpoint(rows)
+    found = pd.DataFrame(rows, columns=CHECKPOINT_COLUMNS).drop_duplicates("media_path").set_index("media_path")
+    found = found.reindex(images["media_path"])
     return images.assign(
-        phash=[str(imagehash.phash(image)) for image in opened],
-        media_ocr=ocr,
-        media_caption=caption,
+        phash=found["phash"].to_numpy(),
+        media_ocr=found["media_ocr"].to_numpy(),
+        media_caption=found["media_caption"].to_numpy(),
         media_transcript=None,
-        media_text=[join_texts(*texts) for texts in zip(ocr, caption)],
+        media_text=[join_texts(ocr, caption) for ocr, caption in zip(found["media_ocr"], found["media_caption"])],
         keyframe_paths=None,
         audio_path=None,
     )
