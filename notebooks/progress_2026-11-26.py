@@ -421,7 +421,9 @@ def _(mo):
         ("spam", ["yes", "no", "unclear"],
          "**yes** if the post promotes something unrelated to the protests, such as an ad that uses a protest "
          "hashtag for reach. A protest hashtag alone is not spam."),
-        ("claim", None, "The proposition the post makes. Leave blank if it makes none."),
+        ("claim", None,
+         "The proposition the post makes. If it makes several, record the one a fact-check debunks if there is one, "
+         "otherwise the main one, and list the others in `notes`. Leave blank if it makes none."),
         ("claim_stance", ["asserts", "repeats without endorsing", "questions", "corrects", "no claim", "unclear"],
          "How the post treats the claim."),
         ("fact_check_result", ["debunked same claim", "no match found", "insufficient evidence", "not applicable"],
@@ -431,8 +433,16 @@ def _(mo):
          "stance is **no claim**."),
         ("fact_check_url", None, "The fact-check link for **debunked same claim**."),
         ("ai_provenance", ["documented AI", "documented non-AI", "unknown"],
-         "Detector scores and Grok replies alone do not establish provenance."),
+         "**documented AI** only with evidence: a fact-check says so, the poster says so, or the media shows a "
+         "visible generator watermark or platform AI label. **documented non-AI** needs equivalent evidence, such "
+         "as a fact-check that found the original footage. Detector scores and Grok replies alone do not "
+         "establish provenance."),
         ("ai_evidence", None, "The evidence for a documented code, and whether it applies to text, image, or video."),
+        ("ai_disclosure", ["yes", "no", "not applicable"],
+         "Only when `ai_provenance` is **documented AI**: **yes** if the post itself tells viewers the content is "
+         "AI-made (caption, hashtag, platform AI label, or visible generator watermark), otherwise **no**. "
+         "**not applicable** for every other provenance code. This measures how much AI content a labelling rule "
+         "would reach (RQ2)."),
         ("narrative", None, "The theme of the post's claim."),
         ("promotion_monetization", ["yes", "no", "unclear"],
          "**yes** if the post advertises, solicits payment, or shows another explicit promotion or monetization "
@@ -453,8 +463,10 @@ def _(mo):
     {guide_rows}
 
     Review the available post, media, and thread context together. Mark missing
-    evidence rather than guessing. Type codes exactly as listed; the agreement
-    check rejects anything else.
+    evidence rather than guessing. If the post or its media is no longer
+    available, code from the export text, write "media unavailable" in `notes`,
+    and prefer **unclear** or **insufficient evidence**. Type codes exactly as
+    listed; the agreement check rejects anything else.
     """)
     return coding_fields, coding_values
 

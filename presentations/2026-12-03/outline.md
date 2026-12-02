@@ -90,6 +90,6 @@ Caveat: the claim date is set by the fact-checker. 23 reviews with the claim dat
 | RQ1 — how much DPR-wave content asserted debunked claims or documented AI | 222-post stratified sample, two reviewers, κ ≥ 0.7 | Sample and coding guide ready |
 | RQ1 — how confirmed claims spread through replies and quotes | 1,012 Aug–Oct 2025 fact-checks → candidate posts → human screening | Seed list ready for scope coding |
 | RQ1 — how fact-checked hoaxes changed with generative AI (slides 2–3) | 275-item validation sample of the three archives | Sample ready; corrects the keyword trend |
-| RQ2 — labelling policy and response speed | Disclosure of AI content in the coded sample; delay from claim to fact-check (slide 6) | Delay done for AFP; disclosure code to add before coding |
+| RQ2 — labelling policy and response speed | Disclosure of AI content in the coded sample; delay from claim to fact-check (slide 6) | Delay done for AFP; `ai_disclosure` code in the coding guide |
 
 Caveat: no prevalence figure exists yet; all of the above needs the human coding.
