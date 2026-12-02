@@ -10,8 +10,10 @@ for human validation, not findings.
   'deepfake'" only in content).
 - TurnBackHoax: title + explanation (a conclusion excerpt of about 150 characters; empty for 1,810 false-rated
   rows, all but one before 2022). The archive has no full article.
+- AFP Periksa Fakta: review title + claim text(s), from the Google Fact Check listing of AFP's site. Like
+  TurnBackHoax it has no article body here.
 Komdigi text is about seven times longer, so a keyword finds more of its items: compare each source's rate
-across years, not Komdigi's rate with TurnBackHoax's. We accept that because the only alternative leaves
+across years, not one source's rate with another's. We accept that because the only alternative leaves
 Komdigi with no readable explanation before 2024.
 """
 
@@ -47,6 +49,9 @@ FORM_TERMS = {
 # Archive tables under the data directory.
 KOMDIGI_PATH = Path("layer2_label") / "track1_hoax" / "komdigi.parquet"
 TURNBACKHOAX_PATH = Path("layer2_label") / "track1_hoax" / "turnbackhoax.parquet"
+GOOGLE_FACT_CHECK_PATH = Path("layer2_label") / "track1_hoax" / "google_fact_check.parquet"
+# publisher_site of AFP Periksa Fakta reviews in the Google Fact Check table.
+AFP_SITE = "periksafakta.afp.com"
 # Columns of the archive, in order.
 ARCHIVE_COLUMNS = ["source", "published_at", "year", "title", "claim_text", "text", "source_url"]
 
@@ -74,16 +79,52 @@ def _part(table: pd.DataFrame, source: str, body: str) -> pd.DataFrame:
     )
 
 
+def _afp_reviews(google: pd.DataFrame) -> pd.DataFrame:
+    """One row per false-rated AFP review URL: title, claim_text, source_url, published_at (Asia/Jakarta).
+
+    Google lists one row per claim, so a review that checks several claims has several rows. Its claim_text
+    is its distinct false-rated claim texts, sorted and joined with "\n"; title and review date must agree.
+    """
+    afp = google[google["publisher_site"].eq(AFP_SITE)]
+    if afp[["review_title", "claim_text", "published_at"]].isna().any().any():
+        raise ValueError("AFP rows lack a review title, claim text or review date (published_at).")
+    afp = afp[afp["textual_rating"].map(is_false_rating)]
+    reviews = afp.groupby("source_url", sort=True).agg(
+        title=("review_title", "first"),
+        titles=("review_title", "nunique"),
+        claim_text=("claim_text", lambda texts: "\n".join(sorted(set(texts)))),
+        published_at=("published_at", "first"),
+        review_dates=("published_at", "nunique"),
+    )
+    conflicting = reviews.index[(reviews["titles"] > 1) | (reviews["review_dates"] > 1)]
+    if len(conflicting):
+        raise ValueError(f"AFP review URLs with several titles or review dates: {conflicting.tolist()}")
+    return pd.DataFrame(
+        {
+            "title": reviews["title"],
+            "claim_text": reviews["claim_text"],
+            "source_url": reviews.index,
+            "published_at": reviews["published_at"].dt.tz_convert("Asia/Jakarta"),
+        }
+    ).reset_index(drop=True)
+
+
 def load_archive(data: Path) -> pd.DataFrame:
-    """One row per false-rated fact-check: every Komdigi row, and TurnBackHoax rows with a false textual_rating.
+    """One row per false-rated fact-check: every Komdigi row, TurnBackHoax rows with a false textual_rating, and
+    AFP Periksa Fakta review URLs (from the Google Fact Check table) with a false-rated claim.
 
     Columns: ARCHIVE_COLUMNS. Sorted by published_at, source, source_url.
     """
     komdigi = pd.read_parquet(data / KOMDIGI_PATH)
     turnbackhoax = pd.read_parquet(data / TURNBACKHOAX_PATH)
     turnbackhoax = turnbackhoax[turnbackhoax["textual_rating"].map(is_false_rating)]
+    afp = _afp_reviews(pd.read_parquet(data / GOOGLE_FACT_CHECK_PATH))
     archive = pd.concat(
-        [_part(komdigi, "Komdigi", "content"), _part(turnbackhoax, "TurnBackHoax", "explanation")],
+        [
+            _part(komdigi, "Komdigi", "content"),
+            _part(turnbackhoax, "TurnBackHoax", "explanation"),
+            _part(afp, "AFP Periksa Fakta", "claim_text"),
+        ],
         ignore_index=True,
     )
     return archive.sort_values(["published_at", "source", "source_url"], kind="stable").reset_index(drop=True)

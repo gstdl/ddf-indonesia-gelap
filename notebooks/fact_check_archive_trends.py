@@ -30,10 +30,10 @@ def _(mo):
     mo.md("""
     # RQ1: how fact-checked hoaxes changed with generative AI
 
-    This notebook reads two fact-check archives, Komdigi and TurnBackHoax
-    (false-rated items only). **They show what fact-checkers chose to cover,
-    not how common hoaxes were.** Every count and share below is a share of
-    fact-checks, not of hoaxes in circulation.
+    This notebook reads three fact-check archives, Komdigi, TurnBackHoax and
+    AFP Periksa Fakta (false-rated items only). **They show what fact-checkers
+    chose to cover, not how common hoaxes were.** Every count and share below
+    is a share of fact-checks, not of hoaxes in circulation.
 
     The AI and media-form flags come from keyword rules. They are candidates
     until people code the validation sample at the end of this notebook; the
@@ -60,7 +60,10 @@ def _(data, load_archive, mo):
 
     Komdigi 2018 holds only {komdigi_2018:,} items and TurnBackHoax's early
     years are thin too, so trends and the validation sample start in 2019.
-    TurnBackHoax counts only items whose title label is a false rating.
+    TurnBackHoax counts only items whose title label is a false rating. AFP
+    Periksa Fakta counts the review pages Google's Fact Check Tools lists for
+    AFP's site that rate at least one claim false; Google's index may not hold
+    all of AFP's reviews.
     """)
     return (archive,)
 
@@ -104,8 +107,9 @@ def _(AI_TERMS, alt, archive, mentions_ai, mo):
         Share of each archive's fact-checks per year whose text matches an AI
         term. These are fact-checker coverage shares and keyword candidates, not
         validated counts. The text read is the title plus the full article
-        (Komdigi) or the conclusion (TurnBackHoax), so levels are not directly
-        comparable across archives; compare each archive's trend with itself.
+        (Komdigi), the conclusion (TurnBackHoax) or the reviewed claims (AFP
+        Periksa Fakta), so levels are not directly comparable across archives;
+        compare each archive's trend with itself.
         Terms (regular expressions, case-insensitive except `AI`):
         {', '.join(f'`{term}`' for term in AI_TERMS)}.
         """),
@@ -144,7 +148,7 @@ def _(FORM_TERMS, alt, flagged_archive, media_form, mo):
             ],
         )
         .transform_calculate(form_rank=f"indexof({form_order}, datum.form)")
-        .properties(width=280, height=240)
+        .properties(width=220, height=240)
     )
     form_rows = "\n    ".join(
         f"| {form} | {', '.join(f'`{term}`'.replace('|', '\\|') for term in terms)} |"
@@ -207,6 +211,12 @@ def _(Random, coding_fields, flagged_archive, mo, pd, spreadsheet_csv):
     UNFLAGGED_PER_STRATUM = 20
     # Periods of the correction; years before 2019 are dropped (Komdigi 2018 has 13 items only).
     PERIODS = {"2019–2022": range(2019, 2023), "2023–2024": range(2023, 2025), "2025–2026": range(2025, 2027)}
+    # Archives in draw order. AFP Periksa Fakta joined last, so drawing its strata last keeps the Komdigi and
+    # TurnBackHoax draws the seed gave before it joined.
+    DRAW_ORDER = ["Komdigi", "TurnBackHoax", "AFP Periksa Fakta"]
+    unknown_sources = sorted(set(flagged_archive["source"]) - set(DRAW_ORDER))
+    if unknown_sources:
+        raise ValueError(f"Archives missing from DRAW_ORDER: {unknown_sources}")
     year_period = {year: period for period, years in PERIODS.items() for year in years}
     unknown_years = sorted(year for year in set(flagged_archive["year"]) if year >= 2019 and year not in year_period)
     if unknown_years:
@@ -216,7 +226,9 @@ def _(Random, coding_fields, flagged_archive, mo, pd, spreadsheet_csv):
     )
     sample_rng = Random(SAMPLING_SEED)
     sampled_strata = []
-    for (_source, _period, _flagged), group in frame.groupby(["source", "period", "flagged"], sort=True):
+    for (_source, _period, _flagged), group in sorted(
+        frame.groupby(["source", "period", "flagged"], sort=True), key=lambda item: DRAW_ORDER.index(item[0][0])
+    ):
         ordered = group.sort_values("source_url", kind="stable")
         population = len(ordered)
         drawn = min(FLAGGED_PER_STRATUM if _flagged else UNFLAGGED_PER_STRATUM, population)
@@ -248,10 +260,11 @@ def _(Random, coding_fields, flagged_archive, mo, pd, spreadsheet_csv):
         ## The validation sample holds {len(validation_sample):,} fact-checks across {len(stratum_table)} strata
 
         Strata are archive × period × keyword flag. Within each stratum we sorted
-        by `source_url`, then drew without replacement with seed `{SAMPLING_SEED}`:
-        up to {FLAGGED_PER_STRATUM} flagged and {UNFLAGGED_PER_STRATUM} unflagged
-        items, all of them when a stratum is smaller. `sample_weight` is stratum
-        items / sampled items.
+        by `source_url`, then drew without replacement with seed `{SAMPLING_SEED}`,
+        stratum by stratum in archive order {', '.join(DRAW_ORDER)}, then period
+        and flag: up to {FLAGGED_PER_STRATUM} flagged and {UNFLAGGED_PER_STRATUM}
+        unflagged items, all of them when a stratum is smaller. `sample_weight`
+        is stratum items / sampled items.
 
         | Archive | Period | AI keyword | Items | Sampled |
         | --- | --- | --- | ---: | ---: |
