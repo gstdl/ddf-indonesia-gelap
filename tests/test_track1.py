@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from pipeline.layer2_label.track1_hoax.claimed_false import false_claims, is_false_rating
-from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries
+from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries, first_retrieval
 from pipeline.layer2_label.track1_hoax.turnbackhoax import split_title
 
 
@@ -74,3 +74,18 @@ def test_derived_queries_rank_wave_pairs_first_and_count_copies_once():
 )
 def test_split_title_separates_label_from_claim(title, expected):
     assert split_title(title) == expected
+
+
+def test_first_retrieval_keeps_queries_before_sites():
+    claims = pd.DataFrame(
+        {
+            "source_url": ["u1", "u1", "u1", "u2", "u2", "u3"],
+            "claim_text": ["a", "a", "a", "b", "b", "c"],
+            "query": ["site:tirto.id", "harga beras", "rumah sahroni", "site:tirto.id", "site:periksafakta.afp.com", "harga beras"],
+        }
+    )
+    paths = ["rumah sahroni", "harga beras", "site:periksafakta.afp.com", "site:tirto.id"]
+    kept = first_retrieval(claims, paths)
+    assert kept["query"].tolist() == ["rumah sahroni", "site:periksafakta.afp.com", "harga beras"]
+    with pytest.raises(ValueError):
+        first_retrieval(claims, paths[:2])

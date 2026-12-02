@@ -116,8 +116,9 @@ def _(data, is_false_rating, mo, pd, spreadsheet_csv):
         Mafindo articles published in that window whose title label means false
         (for example **SALAH** or **PENIPUAN**, not **PARODI** or **BELUM
         TERBUKTI**). Google rows are reviews rated false whose review date or
-        claim date falls in the window. Google found them with queries derived
-        from the posts (see `pipeline/layer2_label/track1_hoax/google_fact_check.py`).
+        claim date falls in the window. They come from Google's full listings of
+        AFP Periksa Fakta and Tirto, plus queries derived from the posts (see
+        `pipeline/layer2_label/track1_hoax/google_fact_check.py`).
         CekFakta is not included because it does not respond from this machine.
         The same claim can appear from more than one fact-checker; code each row.
 
