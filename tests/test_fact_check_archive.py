@@ -1,0 +1,116 @@
+import pandas as pd
+
+from pipeline.fact_check_archive import (
+    ARCHIVE_COLUMNS,
+    KOMDIGI_PATH,
+    TURNBACKHOAX_PATH,
+    load_archive,
+    media_form,
+    mentions_ai,
+)
+
+
+def test_mentions_ai_positives():
+    texts = pd.Series(
+        [
+            "video tersebut merupakan hasil rekayasa AI",
+            "hasil manipulasi Kecerdasan Buatan",
+            "suara buatan ARTIFICIAL INTELLIGENCE",
+            "video itu merupakan deepfake",
+            "hasil Deep Fake dari klip pidato",
+            "alat pendeteksi kecerdasan artifisial",
+            "dicek dengan Hive Moderation, probabilitas 99,9 persen",
+            "Video buatan AI-generated",
+        ]
+    )
+    assert mentions_ai(texts).tolist() == [True] * len(texts)
+
+
+def test_mentions_ai_rejects_generic_edits_and_names():
+    texts = pd.Series(
+        [
+            "gambar thumbnail merupakan hasil suntingan",
+            "foto tersebut adalah hasil rekayasa digital",
+            "hasil manipulasi digital semata",
+            "Beras Sintetis Beracun dari Cina",
+            "akun tersebut adalah akun kloning atau palsu",
+            "teknologi CGI (Computer-Generated)",
+            "penyakit Neurodegeneratif lainnya",
+            "Wawancara dengan SAIFUL Mujani",
+            "Kepala Dinas Ai Saadiyah Dwidaningsih",
+            "",
+        ]
+    )
+    assert mentions_ai(texts).tolist() == [False] * len(texts)
+
+
+def test_media_form_first_form_in_order_wins():
+    titles = pd.Series(
+        [
+            "[SALAH] Video Foto Jokowi",
+            "[HOAKS] Gambar Tangkapan Layar Artikel",
+            "[SALAH] Screenshot Percakapan",
+            "[HOAKS] foto banjir",
+            "[HOAKS] Gambar Pesawat",
+            "[SALAH] Rekaman Suara Prabowo Bocor",
+            "[SALAH] Audio Percakapan",
+            "[SALAH] Perolehan Suara Paslon",
+            "[SALAH] Fotografer Ditangkap",
+        ]
+    )
+    assert media_form(titles).tolist() == [
+        "video",
+        "screenshot",
+        "screenshot",
+        "photo",
+        "photo",
+        "audio",
+        "audio",
+        "unspecified",
+        "unspecified",
+    ]
+
+
+def test_load_archive_keeps_false_rated_rows(tmp_path):
+    def jakarta(day):
+        return pd.Timestamp(day, tz="Asia/Jakarta")
+
+    komdigi = pd.DataFrame(
+        {
+            "title": ["[HOAKS] B", "[HOAKS] A"],
+            "claim_text": ["B", "A"],
+            "explanation": ["", ""],
+            "content": ["hasil rekayasa AI", "tidak benar"],
+            "source_url": ["k/b", "k/a"],
+            "published_at": [jakarta("2024-02-02 10:00"), jakarta("2023-01-01 09:00")],
+            "komdigi_id": [2, 1],
+        }
+    )
+    turnbackhoax = pd.DataFrame(
+        {
+            "title": ["[SALAH] C", "[PARODI] D", "E", "[PENIPUAN] F"],
+            "claim_text": ["C", "D", "E", "F"],
+            "textual_rating": ["SALAH", "PARODI", None, "PENIPUAN"],
+            "source_url": ["t/c", "t/d", "t/e", "t/f"],
+            "published_at": [jakarta("2024-02-02"), jakarta("2024-01-01"), jakarta("2024-01-01"), jakarta("2025-05-05")],
+            "explanation": ["Video editan.", "", "", "konten buatan AI"],
+        }
+    )
+    for path, table in [(KOMDIGI_PATH, komdigi), (TURNBACKHOAX_PATH, turnbackhoax)]:
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        table.to_parquet(tmp_path / path)
+
+    archive = load_archive(tmp_path)
+
+    assert archive.columns.tolist() == ARCHIVE_COLUMNS
+    assert archive["source_url"].tolist() == ["k/a", "t/c", "k/b", "t/f"]
+    assert archive["source"].tolist() == ["Komdigi", "TurnBackHoax", "Komdigi", "TurnBackHoax"]
+    assert archive["year"].tolist() == [2023, 2024, 2024, 2025]
+    assert archive["text"].tolist() == [
+        "[HOAKS] A\ntidak benar",
+        "[SALAH] C\nVideo editan.",
+        "[HOAKS] B\nhasil rekayasa AI",
+        "[PENIPUAN] F\nkonten buatan AI",
+    ]
+    assert str(archive["published_at"].dt.tz) == "Asia/Jakarta"
+    assert mentions_ai(archive["text"]).tolist() == [False, False, True, True]
