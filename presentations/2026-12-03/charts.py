@@ -1,9 +1,9 @@
-"""Charts for the 2026-12-03 Data & Democracy Fellowship deck (slides 1-4).
+"""Charts for the 2026-12-03 Data & Democracy Fellowship deck: export timeline, media forms, DPR-wave AI counts.
 
 Run: PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/charts.py
 
-Writes 01_export_timeline.png, 02_archive_ai_share.png, 03_archive_forms.png next to this file and prints
-every number it plots, plus the slide-4 DPR-wave AI counts. Aggregates only; no post text or accounts.
+Writes 01_export_timeline.png and 05_archive_forms.png next to this file and prints every number it plots,
+plus the DPR-wave AI counts. Aggregates only; no post text or accounts.
 """
 
 from pathlib import Path
@@ -93,45 +93,12 @@ def export_timeline() -> None:
     )
 
 
-def archive_ai_share(archive: pd.DataFrame) -> None:
-    last = archive["published_at"].max()
-    print(f"[02] archive max published_at {last}")
-    a = archive[archive["year"].between(2019, 2026)].assign(ai=mentions_ai(archive["text"]))
-    table = a.groupby(["source", "year"])["ai"].agg(items="size", flagged="sum")
-    table["share"] = table["flagged"] / table["items"]
-    print(table.to_string(formatters={"share": "{:.1%}".format}))
-    fig, ax = new_figure()
-    for source in ["Komdigi", "TurnBackHoax", "AFP Periksa Fakta"]:
-        s = table.loc[source, "share"] * 100
-        ax.plot(s.index, s.values, marker="o", color=COLORS[source], lw=2)
-        ax.annotate(
-            f"{source} {s.iloc[-1]:.1f}%",
-            xy=(s.index[-1], s.iloc[-1]),
-            xytext=(6, 0),
-            textcoords="offset points",
-            color=COLORS[source],
-            fontsize=10,
-            va="center",
-        )
-    ax.axvline(2022 + 10.5 / 12, color=GRAY, ls=":", lw=1)
-    ax.text(2022 + 10.5 / 12 - 0.08, ax.get_ylim()[1] * 0.95, "ChatGPT (Nov 2022)", color=GRAY, fontsize=10, ha="right", va="top")
-    ax.set_xlim(2018.7, 2028.3)
-    ax.set_xticks(range(2019, 2027))
-    ax.set_ylabel("Share mentioning AI (%)")
-    save(
-        fig,
-        "02_archive_ai_share.png",
-        "Komdigi, TurnBackHoax, AFP Periksa Fakta (via Google Fact Check). Keyword-based, not yet validated; "
-        f"shows fact-checker coverage, not hoax prevalence. 2026 = 1 Jan–{last:%-d %b} (latest item).",
-    )
-
-
 def archive_forms(archive: pd.DataFrame) -> None:
     a = archive[archive["year"].between(2023, 2026)]
     forms = media_form(a["title"]).value_counts()
     none = int(forms.pop("unspecified"))
     forms = forms.sort_values()
-    print(f"[03] forms 2023-2026 {forms[::-1].to_dict()}; unspecified {none} of {len(a)}")
+    print(f"[05] forms 2023-2026 {forms[::-1].to_dict()}; unspecified {none} of {len(a)}")
     fig, ax = new_figure()
     ax.barh(forms.index, forms.values, color="#4FC3F7")
     for i, v in enumerate(forms.values):
@@ -141,7 +108,7 @@ def archive_forms(archive: pd.DataFrame) -> None:
     ax.set_xlim(0, forms.max() * 1.15)
     save(
         fig,
-        "03_archive_forms.png",
+        "05_archive_forms.png",
         f"Komdigi, TurnBackHoax, AFP, 2023–2026: form named in the fact-check title; {none:,} of {len(a):,} titles name no form.",
     )
 
@@ -171,7 +138,6 @@ def dpr_wave_ai(archive: pd.DataFrame) -> None:
 def main() -> None:
     export_timeline()
     archive = load_archive(DATA)
-    archive_ai_share(archive)
     archive_forms(archive)
     dpr_wave_ai(archive)
 

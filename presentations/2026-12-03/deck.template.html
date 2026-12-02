@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding Transformation of Hoaxes — update, 3 December 2026</title>
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url($font_regular) format("woff2"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Hanken Grotesk"; src: url($font_italic) format("woff2"); font-weight: 100 900; font-style: italic; }
+:root { --fg: #ffffff; --muted: #9ca3af; --accent: #4fc3f7; --amber: #ffb74d; --green: #81c784; --card: #f4f4f1; --ink: #111111; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg); overflow: hidden;
+  font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+.deck { position: relative; width: 1280px; height: 720px; flex: none; }
+.slide { position: absolute; inset: 0; display: none; padding: 52px 64px 44px; overflow: hidden;
+  background: #000 url($background) no-repeat; background-size: auto 100%; background-position: -330px center; }
+.slide.active { display: block; }
+.label { font-style: italic; font-size: 15px; color: #e5e7eb; margin: 0 0 14px; }
+h1 { font-weight: 700; font-size: 30px; line-height: 1.25; margin: 0; max-width: 640px; }
+h2 { font-weight: 700; font-size: 31px; line-height: 1.22; margin: 0 0 22px; max-width: 900px; }
+.row { display: flex; gap: 28px; align-items: flex-start; }
+.chart { width: 760px; height: auto; display: block; background: rgba(0, 0, 0, 0.8); border-radius: 6px; }
+.reads { display: flex; flex-direction: column; gap: 14px; width: 340px; }
+.read { background: rgba(0, 0, 0, 0.78); border-left: 3px solid var(--accent); padding: 12px 16px; }
+.read b { display: block; font-size: 34px; line-height: 1.05; color: var(--accent); font-weight: 700; }
+.read span { display: block; font-size: 15px; line-height: 1.35; color: #e5e7eb; margin-top: 4px; }
+.caveat { position: absolute; left: 64px; bottom: 30px; max-width: 760px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.counter { position: absolute; right: 40px; bottom: 28px; font-size: 13px; color: var(--muted); }
+.notes { display: none; }
+body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 64px;
+  background: rgba(17, 24, 39, 0.96); border-top: 1px solid #374151; font-size: 15px; line-height: 1.45; color: #f3f4f6; }
+.cover .date { font-weight: 300; font-size: 96px; line-height: 1; margin: 64px 0 0; }
+.cover .rule { width: 3px; height: 190px; background: #fff; margin: 46px 0 34px 280px; }
+.cover .who { font-size: 18px; line-height: 1.45; margin-top: 26px; color: #f3f4f6; }
+.card { background: var(--card); color: var(--ink); border: 2px solid #000; border-radius: 18px; padding: 18px 22px; }
+.card h3 { margin: 0 0 8px; font-size: 17px; }
+.card p { margin: 0; font-size: 16px; line-height: 1.4; }
+.pair { display: flex; align-items: center; gap: 22px; width: 820px; }
+.pair .card { flex: 1; min-height: 150px; }
+.arrow { font-size: 15px; color: var(--muted); text-align: center; width: 120px; }
+.arrow b { display: block; font-size: 30px; color: var(--fg); }
+.big { font-size: 84px; font-weight: 700; line-height: 1; color: var(--accent); }
+.big small { font-size: 30px; color: var(--fg); font-weight: 400; }
+.bars { width: 380px; margin-top: 18px; }
+.bar { display: grid; grid-template-columns: 120px 1fr 86px; align-items: center; gap: 10px; font-size: 15px; margin: 8px 0; }
+.bar i { display: block; height: 14px; background: var(--accent); }
+.bar em { font-style: normal; color: var(--muted); }
+.examples { width: 430px; }
+.examples li { font-style: italic; font-size: 16px; line-height: 1.35; margin: 0 0 9px; }
+.examples small { font-style: normal; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #c9c9c3; vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #4b5563; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; }
+  .viewport { position: static; display: block; }
+  .deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: block; width: 1280px; height: 720px; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .notes { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="deck" id="deck">
+
+<section class="slide cover">
+  <div class="date">3 Dec</div>
+  <div class="rule"></div>
+  <h1>Understanding Transformation of Hoaxes pre- and during AI-generated era to protect Democracy</h1>
+  <div class="who">Muhammad Kanzia &amp; Gusti Anshari<br>Data &amp; Democracy Fellowship<br>Monash University Indonesia, 2026.</div>
+  <aside class="notes">Progress update: what the data already shows, what it cannot show yet, and what the coding will add.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Scope</p>
+  <h2>The study now covers the August 2025 DPR protest wave on X</h2>
+  <div class="row">
+    <img class="chart" src="$chart_timeline" alt="Daily X posts from 1 August to 31 October 2025, stacked by replies, quotes and other posts, peaking at 7,723 posts on 29 August 2025">
+    <div class="reads">
+      <div class="read"><b>47,275</b><span>X posts in the Brandwatch export, 1 Aug–31 Oct 2025</span></div>
+      <div class="read"><b>7,723</b><span>posts on the peak day, 29 August 2025</span></div>
+      <div class="read"><b>81%</b><span>of all posts fall between 25 August and 10 September</span></div>
+    </div>
+  </div>
+  <aside class="notes">The scope moved from the February–March #IndonesiaGelap wave to the August DPR wave because that is what the export covers. Say: the export is what Brandwatch's query captured, not all activity on X.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The growing risk · keywords</p>
+  <h2>After 2022, Komdigi&#8217;s debunks moved from COVID claims to scam links and impersonation</h2>
+  <div class="row">
+    <img class="chart" src="$chart_keywords" alt="Top 10 words most distinctive of Komdigi's debunked claims before December 2022 (covid, corona, virus, china, foto, positif, pasien, meninggal and two function words) and after (tautan, pendaftaran, whatsapp, mengatasnamakan, akun, bantuan, presiden, pj, gibran, purbaya)">
+    <div class="reads">
+      <div class="read"><b>8.6% → 1.6%</b><span>of Komdigi's debunked claims mention COVID, before vs after December 2022</span></div>
+      <div class="read"><b>0.2% → 7.7%</b><span>mention a link (<i>tautan</i>); impersonation (<i>mengatasnamakan</i>) doubles to 19%</span></div>
+      <div class="read"><b>No AI word</b><span>in the top 10 after: the shift is scams and the 2024 election, not AI</span></div>
+    </div>
+  </div>
+  <aside class="notes">Before = Jan 2019–Nov 2022 (10,393 claims), after = Dec 2022–Nov 2026 (6,774). Words ranked by log-odds with an informative Dirichlet prior, the method the pipeline already uses for Google queries. The split marks ChatGPT's release; it is not a cause. "di" and "yang" in the before list probably reflect a change in how Komdigi words its titles, not in content.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The growing risk · topics</p>
+  <h2>After 2022, political claims doubled to 29% of Komdigi&#8217;s debunks; scams grew to 37%</h2>
+  <div class="row">
+    <img class="chart" src="$chart_topics" alt="Share of Komdigi's debunked claims per topic before and after December 2022: politicians and elections 15% to 29%, fake registration links 10% to 17%, impersonated official accounts 7% to 14%, fake job vacancies 3% to 6%, COVID and health 14% to 6%, local disasters 10% to 9%, viral videos (mixed) 21% to 10%, miscellaneous 20% to 8%">
+    <div class="reads">
+      <div class="read"><b>15% → 29%</b><span>of debunked claims are about politicians and elections</span></div>
+      <div class="read"><b>20% → 37%</b><span>are scams: fake registration links, impersonated official accounts, fake job vacancies</span></div>
+      <div class="read"><b>14% → 6%</b><span>are about COVID and health, as the pandemic ended</span></div>
+    </div>
+  </div>
+  <aside class="notes">Topics come from the board's narrative method: IndoBERT embeddings of the claim titles, KMeans with 8 clusters. The topic names were assigned by reading example titles; review them. Two before-period clusters are mixed (viral videos, miscellaneous), 41% of before items, so the before picture is partly noise. Nothing here measures AI use: these are shifts in what Komdigi chose to debunk.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The growing risk · actors</p>
+  <h2>After 2022, Prabowo&#8217;s share of Komdigi&#8217;s debunks tripled while Jokowi&#8217;s held steady</h2>
+  <div class="row">
+    <img class="chart" src="$chart_actors" alt="People named in Komdigi's debunked claims per 1,000 fact-checks, before vs after December 2022: Prabowo 20 to 59, Jokowi 59 to 57, Gibran 2 to 21, Anies 13 to 15, Purbaya 0 to 15, Sri Mulyani 1 to 9, Mahfud MD 2 to 9, Megawati 4 to 7, Ganjar 1 to 7, Dedi Mulyadi 0 to 6">
+    <div class="reads">
+      <div class="read"><b>20 → 59</b><span>Komdigi debunks per 1,000 name Prabowo, before vs after December 2022</span></div>
+      <div class="read"><b>2 → 21</b><span>name Gibran; Purbaya goes from 0 to 15 after becoming finance minister</span></div>
+      <div class="read"><b>59 → 57</b><span>name Jokowi: the most-named person in both periods</span></div>
+    </div>
+  </div>
+  <aside class="notes">Names come from an Indonesian named-entity model (cahya/bert-base-indonesian-NER) run on the claim titles; each person counts once per fact-check, and name variants were merged by hand. An AI agent's spot-check of 40 extracted names found 34 correct (85%); Prabowo and Gibran are somewhat under-counted. The shifts follow the 2024 election and changes in office, not AI.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The forms</p>
+  <h2>Video is the form fact&#8209;checkers name most</h2>
+  <div class="row">
+    <img class="chart" src="$chart_forms" alt="Fact-checks naming each media form, 2023 to 2026: video 2,162, photo 569, screenshot 75, audio 11">
+    <div class="reads">
+      <div class="read"><b>2,162</b><span>fact-checks since 2023 name a video, nearly 4 times as many as photos (569)</span></div>
+      <div class="read"><b>13,452</b><span>of 16,269 titles name no form, so these counts are lower bounds</span></div>
+    </div>
+  </div>
+  <aside class="notes">Form is read from the title wording only (Komdigi, TurnBackHoax, AFP, 2023–2026).</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The DPR wave</p>
+  <h2>About 1 in 18 fact&#8209;checks during the DPR wave concerned AI&#8209;made content, including deepfakes of protest figures</h2>
+  <div class="row">
+    <div>
+      <div class="big">49 <small>of 899</small></div>
+      <div style="font-size:16px;color:#e5e7eb;margin-top:8px;max-width:380px">false-rated fact-checks, 1 Aug–31 Oct 2025, describe AI-made content</div>
+      <div class="bars">
+        <div class="bar"><span>Komdigi</span><i style="width:100%"></i><em>38 of 431</em></div>
+        <div class="bar"><span>AFP</span><i style="width:21%"></i><em>8 of 35</em></div>
+        <div class="bar"><span>TurnBackHoax</span><i style="width:8%"></i><em>3 of 433</em></div>
+        <div class="bar"><span>Tirto</span><i style="width:5%"></i><em>2 of 110</em></div>
+      </div>
+    </div>
+    <ol class="examples">
+      <li>Video Ahmad Sahroni Ditangkap Polisi Spanyol <small>— Komdigi</small></li>
+      <li>Video Anggota DPR Temui Mahasiswa saat Demo Agustus 2025 <small>— Komdigi</small></li>
+      <li>Video Perwira TNI Menolak Kenaikan Pajak dan Tunjangan <small>— Komdigi</small></li>
+      <li>Video demonstrasi mahasiswa ini buatan AI <small>— AFP</small></li>
+      <li>Video Sri Mulyani sebut guru ‘beban negara’ adalah buatan AI <small>— AFP, also Komdigi</small></li>
+    </ol>
+  </div>
+  <p class="caveat">Keyword match, read through by an AI agent, not yet by the coders. Fact-checks show what was debunked, not how much circulated on X. Bars are counts; TurnBackHoax is low because only its short conclusion text is searched.</p>
+  <aside class="notes">Many of the other matches are AI voice clones of officials promoting online gambling or offering fake aid. Say: an AI agent read every Komdigi and TurnBackHoax match, and each describes AI-made content; people have not yet checked them.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Method</p>
+  <h2>Similarity scores alone mislabel posts as hoaxes, so the study relies on human coding</h2>
+  <div class="pair">
+    <div class="card"><h3>X post</h3><p>A condolence post mourning Affan Kurniawan, the ojol driver killed during the protests</p></div>
+    <div class="arrow"><b>→</b>similarity above the hoax cutoff</div>
+    <div class="card"><h3>Matched fact-check</h3><p>A debunk about missing Qur'an verses: a different claim entirely</p></div>
+  </div>
+  <div class="reads" style="width:820px;margin-top:30px;flex-direction:row">
+    <div class="read" style="flex:1"><b>0 of 24</b><span>posts above the 0.70 similarity cutoff made the claim of their matched fact-check</span></div>
+    <div class="read" style="flex:1"><b>Candidates</b><span>are all the matcher gives us; people decide what counts as a hoax</span></div>
+  </div>
+  <p class="caveat">The 0-of-24 figure comes from exploratory checks run by an AI agent during pipeline development, not from human coders.</p>
+  <aside class="notes">Also: the 0.85 cutoff missed both matches found by searching from the fact-checks. Match counts are not prevalence. Say plainly that these checks were done by an AI agent; the coding design on the last slide is what produces evidence.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Next</p>
+  <h2>Human coding turns these signals into evidence for both research questions</h2>
+  <div class="card" style="width:900px;padding:12px 20px">
+    <table>
+      <tr><th>Question</th><th>Material</th><th>State</th></tr>
+      <tr><td>RQ1: how common debunked claims and documented AI were in the DPR wave</td><td>222-post stratified sample, two reviewers, κ ≥ 0.7</td><td>Guide and sample ready</td></tr>
+      <tr><td>RQ1: how confirmed claims spread through replies and quotes</td><td>1,012 fact-checks → candidate posts → human screening</td><td>Ready for scope coding</td></tr>
+      <tr><td>RQ1: how fact-checked hoaxes changed with generative AI</td><td>Keywords, topics and actors before vs after (Komdigi); 275-item sample to validate the AI keyword count</td><td>Done; sample ready</td></tr>
+      <tr><td>RQ2: labelling policy</td><td>AI disclosure code in the coded sample</td><td>Code added</td></tr>
+    </table>
+  </div>
+  <p class="caveat">No prevalence figure exists yet; the coding rows above need the human coding.</p>
+  <aside class="notes">Close on what the coding will make possible and roughly when. The disclosure code measures how much AI content a labelling rule would actually reach.</aside>
+</section>
+
+</div></div>
+<script>
+(() => {
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".slide")];
+  slides.forEach((slide, i) => {
+    const counter = document.createElement("div");
+    counter.className = "counter";
+    counter.textContent = `$${i + 1} / $${slides.length}`;
+    slide.appendChild(counter);
+  });
+  const clamp = (n) => Math.max(0, Math.min(slides.length - 1, n));
+  let current = clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  function show(n) {
+    current = clamp(n);
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    history.replaceState(null, "", `#$${current + 1}`);
+  }
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    deck.style.transform = `scale($${scale})`;
+  }
+  addEventListener("keydown", (event) => {
+    if (["ArrowRight", "PageDown", " "].includes(event.key)) show(current + 1);
+    else if (["ArrowLeft", "PageUp"].includes(event.key)) show(current - 1);
+    else if (event.key === "Home") show(0);
+    else if (event.key === "End") show(slides.length - 1);
+    else if (event.key === "n" || event.key === "N") document.body.classList.toggle("show-notes");
+    else return;
+    event.preventDefault();
+  });
+  deck.addEventListener("click", (event) => show(current + (event.clientX > innerWidth / 2 ? 1 : -1)));
+  addEventListener("resize", fit);
+  fit();
+  show(current);
+})();
+</script>
+</body>
+</html>

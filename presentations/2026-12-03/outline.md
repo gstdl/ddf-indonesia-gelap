@@ -1,95 +1,93 @@
 # Fellowship update, 3 December 2026
 
-Seven slides. Each title states the takeaway; the caveat line is meant to be said out loud.
-Regenerate the charts with:
+Nine slides following the fellowship PDF's flow: scope, then "The Growing Risk" (EDA of hoaxes before vs
+after generative AI: keywords, topics, actors, forms), then the DPR wave, method and next steps. Each title
+states the takeaway; the caveat line is meant to be said out loud.
+
+Regenerate charts and deck from the repo root:
 
 ```sh
-PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/charts.py
-PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/delay.py
+PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/charts.py      # 01 timeline, 05 forms, DPR-wave counts
+PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/keywords.py    # 02
+PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/topics.py      # 03 (about 5 minutes)
+PYTHONPATH=. uv run --with matplotlib python presentations/2026-12-03/actors.py      # 04
+uv run python presentations/2026-12-03/build_deck.py                                 # deck.html
 ```
 
-The PNGs have transparent backgrounds and white text, for the dark deck template.
+Before vs after: Komdigi's false-rated claims, before = Jan 2019–Nov 2022 (10,393), after = Dec 2022–Nov 2026
+(6,774). The split marks ChatGPT's release on 30 Nov 2022; it is not a cause. Komdigi is the PDF's named data
+source and the one archive that covers both periods.
 
-## 1. The study now covers the August 2025 DPR protest wave on X
+## 1. Cover
+
+## 2. The study now covers the August 2025 DPR protest wave on X
 
 Chart: `01_export_timeline.png`
 
-- 47,275 X posts in the Brandwatch export, 1 Aug–31 Oct 2025 (Jakarta time): 16,673 replies, 12,107 quotes, 18,495 other.
-- Posting peaked on 29 Aug 2025 with 7,723 posts. 81% of all posts fall between 25 Aug and 10 Sep.
-- The scope moved from the February–March #IndonesiaGelap wave to the August DPR wave because that is what the export covers.
+- 47,275 X posts, 1 Aug–31 Oct 2025 (Jakarta time): 16,673 replies, 12,107 quotes, 18,495 other.
+- Peak on 29 Aug 2025 with 7,723 posts; 81% of posts fall between 25 Aug and 10 Sep.
 
 Caveat: the export is what Brandwatch's query captured, not all activity on X.
 
-## 2. AI-related debunks rose sharply after 2023 at all three fact-checkers
+## 3. After 2022, Komdigi's debunks moved from COVID claims to scam links and impersonation
 
-Chart: `02_archive_ai_share.png`
+Chart: `02_keywords.png` — top 10 words most distinctive of each period (log-odds with an informative Dirichlet prior).
 
-| Year | Komdigi | TurnBackHoax | AFP Periksa Fakta |
-|---|---:|---:|---:|
-| 2022 | 0.0% of 1,528 | 0.0% of 1,695 | 0.0% of 126 |
-| 2023 | 0.3% of 1,619 | 0.6% of 2,385 | 4.5% of 156 |
-| 2024 | 3.4% of 1,931 | 3.9% of 3,698 | 3.7% of 218 |
-| 2025 | 10.5% of 1,616 | 3.6% of 1,512 | 25.0% of 180 |
-| 2026 | 18.5% of 1,482 | 14.1% of 1,273 | 25.1% of 199 |
+- COVID: 8.6% of debunked claims before, 1.6% after.
+- Link (*tautan*): 0.2% → 7.7%; impersonation (*mengatasnamakan*): 10.0% → 19.1%.
+- No AI-related word in the top 10 after; the after list is scams and 2024-election names (Gibran, Purbaya, *pj*).
 
-- Share of false-rated fact-checks whose text mentions AI, kecerdasan buatan or artifisial, artificial intelligence, deepfake, or the AI detector Hive Moderation.
-- This answers the proposal's RQ1 question directly: how hoaxes changed with generative AI, as seen by fact-checkers.
+Caveat: "di" and "yang" in the before list probably reflect a change in Komdigi's title wording.
 
-Caveat: keyword-based and not yet validated (a 275-item human-coded sample is ready); it shows what fact-checkers covered, not how common hoaxes were. Compare each archive with itself: Komdigi is read from full articles, TurnBackHoax from a short conclusion, AFP from the claim and title only. 2026 runs to 1 December.
+## 4. After 2022, political claims doubled to 29% of Komdigi's debunks; scams grew to 37%
 
-## 3. Video is the form fact-checkers name most
+Chart: `03_topics.png` — the board's narrative method (IndoBERT embeddings, KMeans with 8 clusters).
 
-Chart: `03_archive_forms.png`
+- Politicians and elections: 15.1% → 29.1%.
+- Scams (fake registration links, impersonated official accounts, fake job vacancies): 20.3% → 37.2%.
+- COVID and health: 13.7% → 6.4%.
 
-- 2023–2026, three archives pooled: video 2,162, photo 569, screenshot 75, audio 11.
-- 13,452 of 16,269 titles name no form, so these are lower bounds.
+Caveat: topic names were assigned by reading example titles; review them. Two before-period clusters are
+mixed (41% of before items).
 
-Caveat: form is read from the title wording only.
+## 5. After 2022, Prabowo's share of Komdigi's debunks tripled while Jokowi's held steady
 
-## 4. About 1 in 18 fact-checks during the DPR wave concerned AI-made content, including deepfakes of protest figures
+Chart: `04_actors.png` — people named in claim titles per 1,000 fact-checks (Indonesian NER model).
 
-No chart; use the numbers and two or three examples.
+- Prabowo 20.0 → 59.3; Gibran 1.5 → 21.4; Purbaya 0 → 14.6; Jokowi 58.7 → 57.3.
 
-- 1 Aug–31 Oct 2025: 49 of 899 false-rated fact-checks mention AI-made content (Komdigi 38 of 431, AFP 8 of 35, TurnBackHoax 3 of 433). Tirto adds 2 of 110.
-- Reading all 41 Komdigi and TurnBackHoax matches: each describes AI-made content (cloned voices, AI video, images confirmed with Hive Moderation). This is one reader's check, not the coded validation.
-- Protest-related examples:
-  - "Video Perwira TNI Menolak Kenaikan Pajak dan Tunjangan" (Komdigi)
-  - "Video Anggota DPR Temui Mahasiswa saat Demo Agustus 2025" (Komdigi)
-  - "Video Ahmad Sahroni Ditangkap Polisi Spanyol" (Komdigi)
-  - "Ferry Irwandi Tuduh TNI Dalang Kerusuhan" (Komdigi)
-  - "Video demonstrasi mahasiswa ini buatan AI" (AFP)
-  - "Video Sri Mulyani sebut guru 'beban negara' adalah buatan AI" (AFP; also debunked by Komdigi)
-- Many others are AI voice clones of officials promoting online gambling or offering fake aid.
+Caveat: an AI agent's spot-check of 40 extracted names found 34 correct (85%); Prabowo and Gibran are
+somewhat under-counted. The shifts follow elections and changes in office, not AI.
 
-Caveat: fact-checks show which AI content got debunked, not how much circulated on X. TurnBackHoax's low count reflects its short conclusion text, not fewer AI cases.
+## 6. Video is the form fact-checkers name most
 
-## 5. Similarity scores alone mislabel posts as hoaxes, so the study relies on human coding
+Chart: `05_archive_forms.png`
 
-No chart.
+- 2023–2026, Komdigi, TurnBackHoax and AFP pooled: video 2,162, photo 569, screenshot 75, audio 11.
 
-- Example a person can check: a high-scoring post mourned Affan Kurniawan; the fact-check it matched addressed missing Qur'an verses.
-- In exploratory AI-assisted checks during pipeline development, none of 24 sampled posts above the 0.70 similarity cutoff made the same claim as its matched fact-check, and the 0.85 cutoff missed both matches found by searching from the fact-checks.
-- The pipeline therefore finds candidates for people to review; counts of matches are not prevalence.
+Caveat: 13,452 of 16,269 titles name no form, so these are lower bounds.
 
-Caveat: say that these checks were done by an AI agent during development, not by human coders. The coding design (slide 7) is what produces evidence.
+## 7. About 1 in 18 fact-checks during the DPR wave concerned AI-made content, including deepfakes of protest figures
 
-## 6. AFP fact-checks arrive about two weeks after a claim circulates
+- 1 Aug–31 Oct 2025: 49 of 899 false-rated fact-checks (Komdigi 38 of 431, AFP 8 of 35, TurnBackHoax 3 of 433); Tirto adds 2 of 110.
+- Examples: Ahmad Sahroni "arrest" video, DPR member "meeting students" video, TNI officer rejecting allowances (Komdigi); AI-made student demonstration video and Sri Mulyani "beban negara" (AFP).
 
-Chart: `06_factcheck_delay.png`
+Caveat: an AI agent read every Komdigi and TurnBackHoax match; people have not yet checked them.
 
-- Median days from the claim date to AFP's fact-check, 2023–2026 pooled: 14 days (middle half 8–23), n = 736. Only 22% arrive within a week.
-- By year: 22 days in 2023, 14 in 2024 and 2025, 10 in 2026.
-- This is a response-time measure for RQ2 (where the policy response breaks down).
+## 8. Similarity scores alone mislabel posts as hoaxes, so the study relies on human coding
 
-Caveat: the claim date is set by the fact-checker. 23 reviews with the claim dated after the review were excluded as data errors. If asked: AI-related fact-checks took a median of 12 days against 14 for others (n = 107 vs 629), too small a difference to claim anything.
+- A condolence post for Affan Kurniawan matched a fact-check about missing Qur'an verses.
+- None of 24 sampled posts above the 0.70 cutoff made the matched claim.
 
-## 7. What we will be able to say after coding, and when
+Caveat: these checks were run by an AI agent during pipeline development, not by human coders.
+
+## 9. Human coding turns these signals into evidence for both research questions
 
 | Question | Material | State |
 |---|---|---|
-| RQ1 — how much DPR-wave content asserted debunked claims or documented AI | 222-post stratified sample, two reviewers, κ ≥ 0.7 | Sample and coding guide ready |
-| RQ1 — how confirmed claims spread through replies and quotes | 1,012 Aug–Oct 2025 fact-checks → candidate posts → human screening | Seed list ready for scope coding |
-| RQ1 — how fact-checked hoaxes changed with generative AI (slides 2–3) | 275-item validation sample of the three archives | Sample ready; corrects the keyword trend |
-| RQ2 — labelling policy and response speed | Disclosure of AI content in the coded sample; delay from claim to fact-check (slide 6) | Delay done for AFP; `ai_disclosure` code in the coding guide |
+| RQ1 — how common debunked claims and documented AI were in the DPR wave | 222-post stratified sample, two reviewers, κ ≥ 0.7 | Guide and sample ready |
+| RQ1 — how confirmed claims spread through replies and quotes | 1,012 fact-checks → candidate posts → human screening | Ready for scope coding |
+| RQ1 — how fact-checked hoaxes changed with generative AI | Keywords, topics and actors before vs after (Komdigi); 275-item sample to validate the AI keyword count | Done; sample ready |
+| RQ2 — labelling policy | AI disclosure code in the coded sample | Code added |
 
-Caveat: no prevalence figure exists yet; all of the above needs the human coding.
+Caveat: no prevalence figure exists yet.
