@@ -434,14 +434,17 @@ def _(mo):
          "stance is **no claim**."),
         ("fact_check_url", None, "The fact-check link for **debunked same claim**."),
         ("ai_provenance", ["documented AI", "documented non-AI", "unknown"],
-         "**documented AI** only with evidence: a fact-check says so, the poster says so, or the media shows a "
-         "visible generator watermark or platform AI label. **documented non-AI** needs equivalent evidence, such "
-         "as a fact-check that found the original footage. Detector scores and Grok replies alone do not "
-         "establish provenance."),
-        ("ai_evidence", None, "The evidence for a documented code, and whether it applies to text, image, or video."),
+         "**documented AI** only with evidence: a fact-check says so, the poster says so, the media shows a "
+         "visible generator watermark or platform AI label, or the SynthID Detector reports a watermark (see below). "
+         "**documented non-AI** needs equivalent evidence, such as a fact-check that found the original footage. "
+         "Detector scores, Grok replies and a SynthID result of no watermark do not establish provenance."),
+        ("ai_evidence", None,
+         "The evidence for a documented code, and whether it applies to text, image, or video. For a SynthID "
+         "check, write `SynthID Detector: detected` or `SynthID Detector: not detected`, with the check date."),
         ("ai_disclosure", ["yes", "no", "not applicable"],
          "Only when `ai_provenance` is **documented AI**: **yes** if the post itself tells viewers the content is "
          "AI-made (caption, hashtag, platform AI label, or visible generator watermark), otherwise **no**. "
+         "An invisible watermark found only by the SynthID Detector is not a disclosure. "
          "**not applicable** for every other provenance code. This measures how much AI content a labelling rule "
          "would reach (RQ2)."),
         ("narrative", None, "The theme of the post's claim."),
@@ -468,6 +471,17 @@ def _(mo):
     available, code from the export text, write "media unavailable" in `notes`,
     and prefer **unclear** or **insufficient evidence**. Type codes exactly as
     listed; the agreement check rejects anything else.
+
+    **SynthID check (manual).** When you suspect a still-available photo, video
+    or audio clip is AI-made, upload the file from the post to the SynthID
+    Detector at [synthid.com](https://synthid.com/) and record the result in
+    `ai_evidence`. It detects watermarks from Google's generators, including the
+    Gemini image model released on 26 August 2025. It does not cover Grok or
+    Midjourney, nor OpenAI images made before May 2026, so **not detected** is no
+    evidence either way. Each check uploads the file to Google, and the daily
+    quota is about 10 checks per user, so check only suspected media from sampled
+    posts, never in bulk. OpenAI's verifier is not used: posts from 2025 predate
+    its watermark, and none of the downloaded media carries C2PA metadata.
     """)
     return coding_fields, coding_values
 
