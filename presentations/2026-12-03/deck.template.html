@@ -89,6 +89,31 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
 </section>
 
 <section class="slide">
+  <p class="label">The X data · media</p>
+  <h2>Most photos carry text, but 94% of videos are already gone</h2>
+  <div class="reads" style="width:1000px;flex-direction:row;flex-wrap:wrap;gap:18px">
+    <div class="read" style="width:480px"><b>85%</b><span>of 16,658 photos carry at least 5 words of text; 58% carry 20 or more, so claims often sit in the image</span></div>
+    <div class="read" style="width:480px"><b>27%</b><span>of 23,160 posts listed with media have no media URL or were deleted on X</span></div>
+    <div class="read" style="width:480px"><b>309 of 4,762</b><span>video posts still have a video (6%), so video deepfake checks can reach few posts</span></div>
+    <div class="read" style="width:480px"><b>16,967</b><span>posts still have a photo or video to analyse: 36% of the 47,275 X posts</span></div>
+  </div>
+  <p class="caveat">All 47,275 X posts in the export, run end to end through the board's pipeline. A 25% sample run gave the same shares.</p>
+  <aside class="notes">This is the Brandwatch EDA from the 12 Nov action plan. Text is read from photos with Florence-2 OCR. Media loss is a data limitation to state in the RQ1 method: what we can analyse is what is still online.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">The X data · replies and sharing</p>
+  <h2>Grok wrote 12% of replies, and the largest burst was one image quoted 2,211 times in two days</h2>
+  <div class="reads" style="width:1000px;flex-direction:row;flex-wrap:wrap;gap:18px">
+    <div class="read" style="width:480px"><b>12%</b><span>of 16,673 replies are by Grok (2,017): people asked Grok during the protests</span></div>
+    <div class="read" style="width:480px"><b>2,211 quotes</b><span>of posts carrying the same image, by 2,199 accounts, almost all on 28–29 August, with 2,190 different texts</span></div>
+    <div class="read" style="width:980px"><b>Not copy&#8209;paste</b><span>The next largest image bursts are also almost all quotes, so they are not, by themselves, evidence of coordination</span></div>
+  </div>
+  <p class="caveat">Grok is counted by account name; what Grok said is not yet coded. A burst is the posts sharing one image (same perceptual hash). Dates in Jakarta time.</p>
+  <aside class="notes">The PDF's task list mentions filtering by Grok judgement; the README rule is to treat Grok's verdicts as Grok's opinion, coded in thread context, not as verification. The pipeline's buzzer score counts shared content, so organic quoting of one image probably inflates its buzzer labels.</aside>
+</section>
+
+<section class="slide">
   <p class="label">The growing risk · keywords</p>
   <h2>After 2022, Komdigi&#8217;s debunks moved from COVID claims to scam links and impersonation</h2>
   <div class="row">
@@ -195,6 +220,7 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
       <tr><td>RQ1: how confirmed claims spread through replies and quotes</td><td>1,012 fact-checks → candidate posts → human screening</td><td>Ready for scope coding</td></tr>
       <tr><td>RQ1: how fact-checked hoaxes changed with generative AI</td><td>Keywords, topics and actors before vs after (Komdigi); 275-item sample to validate the AI keyword count</td><td>Done; sample ready</td></tr>
       <tr><td>RQ2: labelling policy</td><td>AI disclosure code in the coded sample</td><td>Code added</td></tr>
+      <tr><td>Pipeline: all 47,275 posts through the board's pipeline</td><td>25% sample, then the full export, end to end</td><td>Done; tables ready</td></tr>
     </table>
   </div>
   <p class="caveat">No prevalence figure exists yet; the coding rows above need the human coding.</p>
