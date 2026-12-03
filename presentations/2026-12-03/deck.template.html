@@ -28,7 +28,7 @@ h2 { font-weight: 700; font-size: 31px; line-height: 1.22; margin: 0 0 22px; max
 .caveat { position: absolute; left: 64px; bottom: 30px; max-width: 760px; font-size: 13px; color: var(--muted); line-height: 1.4; }
 .counter { position: absolute; right: 40px; bottom: 28px; font-size: 13px; color: var(--muted); }
 .notes { display: none; }
-body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 64px;
+body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 120px 14px 64px;
   background: rgba(17, 24, 39, 0.96); border-top: 1px solid #374151; font-size: 15px; line-height: 1.45; color: #f3f4f6; }
 .cover .date { font-weight: 300; font-size: 96px; line-height: 1; margin: 64px 0 0; }
 .cover .rule { width: 3px; height: 190px; background: #fff; margin: 46px 0 34px 280px; }
@@ -98,7 +98,7 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
     <div class="read" style="width:480px"><b>16,967</b><span>posts still have a photo or video to analyse: 36% of the 47,275 X posts</span></div>
   </div>
   <p class="caveat">All 47,275 X posts in the export, run end to end through the board's pipeline. A 25% sample run gave the same shares.</p>
-  <aside class="notes">This is the Brandwatch EDA from the 12 Nov action plan. Text is read from photos with Florence-2 OCR. Media loss is a data limitation to state in the RQ1 method: what we can analyse is what is still online.</aside>
+  <aside class="notes">This is the Brandwatch EDA from the 12 Nov action plan. Text is read from photos with Florence-2 OCR. Claims often sit inside the image, not the post text, so for RQ1 reading the photo text is part of reading the post; a text-only analysis would miss many claims. Much of the evidence is already gone, video above all, so deepfake or AI-video analysis can reach few posts, even though video is the form fact-checkers name most. State it in the RQ1 method: we analyse only what is still online. The 25% random sample gave the same shares within a point, which supports sampling for the human coding.</aside>
 </section>
 
 <section class="slide">
@@ -110,7 +110,7 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
     <div class="read" style="width:980px"><b>Not copy&#8209;paste</b><span>The next largest image bursts are also almost all quotes, so they are not, by themselves, evidence of coordination</span></div>
   </div>
   <p class="caveat">Grok is counted by account name; what Grok said is not yet coded. A burst is the posts sharing one image (same perceptual hash). Dates in Jakarta time.</p>
-  <aside class="notes">The PDF's task list mentions filtering by Grok judgement; the README rule is to treat Grok's verdicts as Grok's opinion, coded in thread context, not as verification. The pipeline's buzzer score counts shared content, so organic quoting of one image probably inflates its buzzer labels.</aside>
+  <aside class="notes">People turned to Grok during the protests, new behaviour of the generative-AI era that matters for both RQ1 and RQ2. The PDF's task list mentions filtering by Grok judgement; the README rule is to treat Grok's verdicts as Grok's opinion, coded in thread context, not as verification; what Grok said is not coded yet. The biggest bursts look organic, not coordinated: thousands of accounts quoting one image in their own words. Mass quoting is not by itself buzzer evidence. The pipeline's buzzer score counts shared content, so it probably over-counts this kind of sharing; do not present buzzer labels as findings.</aside>
 </section>
 
 <section class="slide">
@@ -224,7 +224,7 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
     </table>
   </div>
   <p class="caveat">No prevalence figure exists yet; the coding rows above need the human coding.</p>
-  <aside class="notes">Close on what the coding will make possible and roughly when. The disclosure code measures how much AI content a labelling rule would actually reach.</aside>
+  <aside class="notes">Close on what the coding will make possible and roughly when. The pipeline is done on all 47,275 posts; human coding is what turns its signals into answers for RQ1 and RQ2. Do not give a hoax prevalence figure, or AI-generated or buzzer percentages from the automatic labels: none is checked against human coding yet. The 917 rows in the RQ1a table are candidates for human review, not a count of hoaxes. The disclosure code measures how much AI content a labelling rule would actually reach.</aside>
 </section>
 
 </div></div>
