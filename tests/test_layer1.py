@@ -39,10 +39,13 @@ def test_cluster_id_is_smallest_post_id_of_connected_component():
 def test_post_type_and_parent():
     assert post_type(math.nan) == "original"
     assert post_type("RETWEET") == "repost"
-    quote = pd.Series({"post_type": "quote", "url": "http://twitter.com/b/statuses/9",
-                       "expanded_urls": "https://x.com/a/status/123/photo/1"})
+    quote = pd.Series({"post_type": "quote", "post_id": "9", "expanded_urls": "https://x.com/a/status/123/photo/1"})
     assert parent_post_id(quote) == "123"
-    assert parent_post_id(pd.Series({"post_type": "quote", "expanded_urls": "https://saweria.co/x"})) is None
+    own_video_first = pd.Series({"post_type": "quote", "post_id": "9",
+                                 "expanded_urls": "https://x.com/b/status/9/video/1, https://twitter.com/a/status/123"})
+    assert parent_post_id(own_video_first) == "123"
+    no_status = pd.Series({"post_type": "quote", "post_id": "9", "expanded_urls": "https://saweria.co/x"})
+    assert parent_post_id(no_status) is None
     reply = pd.Series({"post_type": "reply", "reply_to_url": "http://twitter.com/kumparan/statuses/1984231535952969952"})
     assert parent_post_id(reply) == "1984231535952969952"
     assert parent_post_id(pd.Series({"post_type": "original"})) is None
