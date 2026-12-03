@@ -58,7 +58,7 @@ def main() -> None:
     print("dates:", export["created_at"].min(), "to", export["created_at"].max())
 
     section("x_only / download_media")
-    media = table("layer1_prepare/download_media", ["brandwatch_media_type", "media_type", "media_url", "created_at"])
+    media = table("layer1_prepare/download_media", ["brandwatch_media_type", "media_type", "media_url", "media_urls", "created_at"])
     print("X posts:", len(media))
     print("listed subtype:", counts(media["brandwatch_media_type"].fillna("(none)")))
     listed = media["brandwatch_media_type"].isin(["photo", "video"])
@@ -67,6 +67,8 @@ def main() -> None:
     for kind, label in (("photo", "image"), ("video", "video")):
         has = media["brandwatch_media_type"] == kind
         print(f"  {kind}: listed {has.sum():,}, still downloadable {share(int((has & (media['media_type'] == label)).sum()), int(has.sum()))}")
+        no_link = has & media["media_url"].isna()
+        print(f"    no media link: {no_link.sum():,}, of which the Media URLs field is empty: {(no_link & media['media_urls'].isna()).sum():,}")
 
     section("normalize")
     normalized = table("layer1_prepare/normalize", ["full_text", "text"])
@@ -86,6 +88,13 @@ def main() -> None:
           "| OCR >=20 words:", share(int((ocr_words >= 20).sum()), len(image)),
           "| caption:", share(int(image["media_caption"].notna().sum()), len(image)))
     print("caption examples:", image["media_caption"].dropna().head(3).tolist())
+
+    section("image pHash")
+    phash = table("layer1_prepare/image", ["phash"])["phash"]
+    reuse = phash.value_counts()
+    print("image posts:", len(phash), "| distinct pHashes:", len(reuse), "| example:", phash.iloc[0],
+          "| posts whose exact pHash recurs:", share(int(reuse[reuse > 1].sum()), len(phash)),
+          "| most common:", reuse.head(3).to_dict())
 
     section("short_post_image_text")
     short = table("layer1_prepare/short_post_image_text")

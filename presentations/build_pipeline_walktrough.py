@@ -6,7 +6,8 @@ The theme (slide background from the fellowship PDF, Hanken Grotesk fonts) comes
 Keys: arrows, PageUp/PageDown, Home/End; N toggles speaker notes; print to PDF gives one slide per page.
 Jumps: click a box on a flow slide to open its step slide; M (or the page counter) opens a slide menu;
 type a slide number and Enter; B returns to the slide before the last jump.
-The step slides' numbers are typed into the template from pipeline_walktrough_stats.py's output.
+The step slides' numbers are typed into the template from pipeline_walktrough_stats.py's output; their charts
+are the PNGs pipeline_walktrough_charts.py writes, embedded as $chart_<file name>.
 """
 
 import importlib.util
@@ -15,6 +16,7 @@ from string import Template
 
 HERE = Path(__file__).resolve().parent
 THEME_DIR = HERE / "2026-12-03"
+CHARTS_DIR = HERE / "pipeline-walktrough-charts"
 
 
 def load_theme():
@@ -28,10 +30,12 @@ def load_theme():
 def main() -> None:
     theme = load_theme()
     fonts = THEME_DIR / "assets" / "fonts"
+    charts = {f"chart_{path.stem}": theme.data_uri(path, "image/png") for path in sorted(CHARTS_DIR.glob("*.png"))}
     html = Template((HERE / "pipeline-walktrough.template.html").read_text()).substitute(
         background=theme.background_uri(),
         font_regular=theme.data_uri(fonts / "HankenGrotesk-latin.woff2", "font/woff2"),
         font_italic=theme.data_uri(fonts / "HankenGrotesk-Italic-latin.woff2", "font/woff2"),
+        **charts,
     )
     out = HERE / "pipeline-walktrough.html"
     out.write_text(html)

@@ -29,6 +29,18 @@ h2 { font-weight: 700; font-size: 31px; line-height: 1.22; margin: 0 0 22px; max
 /* Jumps: boxes with data-goto open their step slide; the menu lists every slide. */
 .node[data-goto] { cursor: pointer; }
 .node[data-goto]:hover { box-shadow: 0 0 0 3px var(--accent); }
+/* Tabs: one per section along the top of the slide; hovering a tab lists its slides. */
+.tabs { position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; gap: 2px; padding: 6px 54px 0; font-size: 13px; }
+.tab { position: relative; }
+.tab-name { padding: 6px 10px; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab:hover .tab-name { color: var(--fg); }
+.tab.active .tab-name { color: var(--fg); border-bottom-color: var(--accent); }
+.tab-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 240px; margin: 0; padding: 6px; list-style: none;
+  background: rgba(17, 24, 39, 0.97); border: 1px solid #374151; border-radius: 6px; }
+.tab:hover .tab-menu { display: block; }
+.tab-menu li { padding: 5px 8px; border-radius: 4px; cursor: pointer; color: #e5e7eb; white-space: nowrap; }
+.tab-menu li:hover { background: #1f2937; }
+.tab-menu li.current { color: var(--accent); }
 .menu { display: none; position: fixed; inset: 0; z-index: 10; overflow-y: auto; padding: 28px 40px; background: rgba(0, 0, 0, 0.94); }
 body.show-menu .menu { display: block; }
 .menu-help { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
@@ -90,6 +102,10 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 .mini th, .mini td { border-bottom: 1px solid #374151; padding: 5px 8px; }
 .mini th { color: var(--muted); }
 .mini .n { text-align: right; font-variant-numeric: tabular-nums; }
+.mini .hot { color: var(--amber); font-weight: 700; }
+/* Charts are transparent PNGs from pipeline_walktrough_charts.py, drawn at the output column's width. */
+.chart-panel { background: rgba(0, 0, 0, 0.92); border-radius: 6px; padding: 6px; }
+.chart-panel img { display: block; width: 100%; height: auto; }
 @media print {
   @page { size: 1280px 720px; margin: 0; }
   html, body { overflow: visible; height: auto; }
@@ -97,14 +113,14 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   .deck { transform: none !important; width: 1280px; height: auto; }
   .slide { position: relative; display: block; width: 1280px; height: 720px; page-break-after: always;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .notes, .menu, .typed { display: none !important; }
+  .notes, .menu, .typed, .tabs { display: none !important; }
 }
 </style>
 </head>
 <body>
 <div class="viewport"><div class="deck" id="deck">
 
-<section class="slide cover">
+<section class="slide cover" data-tab="Overview">
   <div class="date">Pipeline</div>
   <div class="rule"></div>
   <h1>AI-generated hoaxes around #IndonesiaGelap: a walkthrough of the research pipeline</h1>
@@ -133,7 +149,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">This is the whole pipeline on one slide. Stages 1 and 2 are part 1 of the board; stages 2 to 4 continue in part 2. The next two slides show the research questions the six labels answer.</aside>
 </section>
 
-<section class="slide">
+<section class="slide" data-tab="Research design">
   <p class="label">Research design</p>
   <h2>Two research questions split into five sub-questions; three of them test a hypothesis</h2>
   <div class="card" style="width:1152px">
@@ -174,7 +190,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">The design is mixed methods: the quantitative strand (RQ1, RQ2a) and the qualitative strand (RQ2b) are integrated per gap, not reported side by side. The four boxes at the bottom hold for every question.</aside>
 </section>
 
-<section class="slide" id="pre">
+<section class="slide" id="pre" data-tab="Pre-processing">
   <p class="label">Part 1 · step 0: pre-processing</p>
   <h2>Pre-processing turns every post, image and video into one text document before labeling</h2>
   <div class="flow" style="height:348px" data-edges="bw.r ex.l; ex.r nm.l; nm.r mt.l; mt.b tx.t; mt.b im.t; mt.b vd.t; tx.b dc.t; im.b dc.t; vd.b dc.t; dc.l cl.r; cl.l lk.r; lk.l nx.r">
@@ -215,8 +231,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>47,275</b><span>X posts, 1 August to 31 October 2025 (UTC): 50% of the export</span></div>
-      <div class="read"><b>47,461</b><span>rows from other platforms dropped: YouTube 30,766, Facebook 14,217, Instagram 2,478</span></div>
+      <div class="chart-panel"><img src="$chart_export_platforms" alt="Rows in the Brandwatch export by platform: X 47,275 kept; YouTube 30,766, Facebook 14,217 and Instagram 2,478 dropped"></div>
     </div>
   </div>
   <p class="caveat">The export is what Brandwatch's query captured, not all activity on X.</p>
@@ -225,7 +240,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-0-2">
   <p class="label">Part 1 · pre-processing · step 0.2: download media</p>
-  <h2>X still serves 90% of photo posts' images but only 6.5% of video posts' media</h2>
+  <h2>90% of photo posts still have their image, but the export gives no media link for 93% of video posts</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -238,13 +253,12 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>16,658</b><span>of 18,398 photo posts (90.5%) still have their image</span></div>
-      <div class="read"><b>309</b><span>of 4,762 video posts (6.5%) still have media; step 0.5 shows these are thumbnails</span></div>
-      <div class="read"><b>6,193</b><span>media posts become text posts: 4,470 with no media link, 1,723 removed from X</span></div>
+      <div class="chart-panel"><img src="$chart_media_survival" alt="Photo posts (18,398): 91% still on X, 9% removed from X. Video posts (4,762): 6% still on X, 93% with no media link in the export, under 1% removed"></div>
+      <div class="read"><b>309</b><span>of 4,762 video posts (6.5%) can be downloaded; step 0.5 shows these are thumbnails</span></div>
     </div>
   </div>
-  <p class="caveat">Media were downloaded on 2 December 2026, so only what was still on X then can be analysed. The download took 49 minutes.</p>
-  <aside class="notes">Media loss is a data limitation for RQ1: deleted posts and removed media are exactly the ones a platform or author may have taken down, possibly because they were hoaxes.</aside>
+  <p class="caveat">Media were downloaded on 2 December 2026. Photos are lost because X removed them (1,699); videos are lost because Brandwatch's "Media URLs" field is empty (4,426 of 4,429). The download took 49 minutes.</p>
+  <aside class="notes">Two different gaps: removed photos are a data limitation for RQ1, since a platform or author may have taken them down because they were hoaxes; missing video links are an export limitation, so another collection route could recover them.</aside>
 </section>
 
 <section class="slide" id="s-0-3">
@@ -279,7 +293,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <h3>What it does</h3>
       <ul>
         <li>Florence-2-large reads every image twice: OCR for the text in it, and a one-line caption.</li>
-        <li>A perceptual hash (pHash) fingerprints the image, so copies can be matched in step 0.7.</li>
+        <li>A perceptual hash (pHash) fingerprints the image, so copies can be matched (next slide and step 0.7).</li>
         <li>OCR and caption are joined into the post's media text.</li>
         <li>Also reads the photos of 1,855 posts with 3 words or fewer of their own, for the RQ1b search (not on the board).</li>
       </ul>
@@ -287,13 +301,35 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>14,112</b><span>images (84.7%) have 5 or more words of text; 9,698 (58.2%) have 20 or more</span></div>
-      <div class="read"><b>8.2 hours</b><span>to read the images: 78% of the full run's 10.5 hours of compute</span></div>
+      <div class="chart-panel"><img src="$chart_image_text" alt="Images by words of OCR text: 0 to 4 words 2,546 (15%), 5 to 19 words 4,414 (26%), 20 or more words 9,698 (58%)"></div>
       <div class="read warn"><b>Captions are in English</b><span>For example "A man and a woman standing next to each other in a room." Posts are Indonesian; with captions in, image posts formed their own narrative cluster, so step 5.1 leaves captions out.</span></div>
     </div>
   </div>
   <p class="caveat">Short photo posts: 1,697 of 1,855 still have the photo, and 1,387 of those carry 5 or more words of text.</p>
   <aside class="notes">OCR matters because a claim posted as a screenshot or poster has no text of its own. The caption example is generic on purpose: no post text is shown in this deck.</aside>
+</section>
+
+<section class="slide" id="s-0-4-phash">
+  <p class="label">Part 1 · pre-processing · step 0.4: image fingerprints (pHash)</p>
+  <h2>16,658 image posts carry only 6,690 distinct images: 68% reuse an image another post also carries</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Shrinks each image to 32 × 32 grey pixels, keeps its coarse light-and-dark pattern, and records it as 64 bits: 16 hex characters such as <code>847e5c056fc72f50</code>.</li>
+        <li>Resized, recompressed or lightly edited copies get the same or a close hash; different images get distant ones.</li>
+        <li>Stored in the <code>phash</code> column of the image and video tables, the linked posts and the merged dataset; step 0.7 links posts whose hashes differ in 8 or fewer bits.</li>
+      </ul>
+      <p class="code">Board: "Image: pHash, OCR, caption" · Code: <code>pipeline/layer1_prepare/image.py</code> (<code>imagehash.phash</code>)</p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="chart-panel"><img src="$chart_image_reuse" alt="Image posts by how many posts carry the same image: only this post 5,300 (32%), 2 to 9 posts 3,791 (23%), 10 to 99 posts 3,167 (19%), 100 or more posts 4,400 (26%)"></div>
+      <div class="read"><b>2,227</b><span>posts carry the most common image, <code>847e5c056fc72f50</code>: the one quoted 2,211 times in four days</span></div>
+    </div>
+  </div>
+  <p class="caveat">Counts use exact hash matches; step 0.7 also links near matches. Hashes stay inside the project: the published tables are aggregates and hold none.</p>
+  <aside class="notes">This is the strongest sharing signal in the data: a quarter of image posts carry an image that 100 or more posts share. Whether that is coordination or organic quoting is the open question on track 4. A hash identifies an image, not a person, but it can be used to find the image, so it is not published.</aside>
 </section>
 
 <section class="slide" id="s-0-5">
@@ -346,7 +382,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-0-7">
   <p class="label">Part 1 · pre-processing · step 0.7: cluster near-duplicates</p>
-  <h2>Near-duplicate linking chains 7,205 posts into one cluster, so the rule needs tightening</h2>
+  <h2>Near-duplicate linking chains 28 groups into one 7,205-post cluster, with some posts 35 or more links apart</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -359,12 +395,11 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>30,334</b><span>clusters; 2,657 have 2 or more posts and hold 19,598 posts (41.5%)</span></div>
-      <div class="read"><b>2,227</b><span>posts share one image: 2,211 quotes by 2,199 accounts, 28 to 31 August 2025</span></div>
-      <div class="read warn"><b>Links chain</b><span>If A matches B and B matches C, A and C share a cluster. The largest cluster holds 7,205 posts (5,112 image, 2,056 text) whose texts are unrelated.</span></div>
+      <div class="chart-panel"><img src="$chart_cluster_network" alt="The 7,205-post cluster drawn as 28 groups of tightly linked posts, sized by posts, joined into one chain by a few links between groups; the largest group holds 2,228 posts that share one image"></div>
+      <div class="read warn"><b>Links chain</b><span>If A matches B and B matches C, A and C share a cluster, however different A and C are. Some posts in this cluster are 35 or more links apart.</span></div>
     </div>
   </div>
-  <p class="caveat">The buzzer score's shared-content feature (step 4.2) counts posts in these clusters, so over-merging inflates it.</p>
+  <p class="caveat">Groups are Louvain communities of the cluster's links. 30,334 clusters in all; the next largest hold 483, 416 and 323 posts. The buzzer score's shared-content feature (step 4.2) counts posts in these clusters, so over-merging inflates it.</p>
   <aside class="notes">A fix to discuss: cluster by text and by image separately, or use a stricter rule than connected components, such as requiring a match to the cluster's first post.</aside>
 </section>
 
@@ -392,7 +427,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">This is the input of every labeling track. Parents outside the dataset are posts the Brandwatch query did not capture, often the original post that started a thread.</aside>
 </section>
 
-<section class="slide" id="track1">
+<section class="slide" id="track1" data-tab="Track 1: hoax">
   <p class="label">Part 1 · track 1: hoax label</p>
   <h2>Track 1 labels a post a hoax when a fact-checker rated its claim false or it resembles a known hoax</h2>
   <div class="flow" style="height:330px" data-edges="in.r km.l; in.r cf.l; in.r gf.l; km.r d1.l; cf.r d1.l; gf.r d1.l; d1.t hx.l Yes; d1.r d2.l No; d2.t hx.b Yes; d2.b mr.t No; hx.r fn.l; mr.r fn.l">
@@ -437,8 +472,8 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <div class="read"><b>33,883</b><span>distinct false-rated claims after removing duplicates</span></div>
     </div>
   </div>
-  <p class="caveat">Komdigi's category holds only hoax clarifications, so every item counts as false. Google: 178 reviews came from the derived queries, 1,867 from the AFP and Tirto listings.</p>
-  <aside class="notes">Fact-checks show what was debunked, not what circulated on X. The derived queries keep the search tied to what the posts talk about instead of a hand-written keyword list.</aside>
+  <p class="caveat">Rated false: the fact-checker's label contains a false-type term (salah, hoaks, disinformasi, penipuan, menyesatkan, editan, false, misleading, altered and similar); benar, satire, missing context, unproven and clarification do not count. Komdigi has no label but publishes only hoaxes, so all of it counts.</p>
+  <aside class="notes">TurnBackHoax: SALAH 12,522 and PENIPUAN (scam) 1,498 make up most of the 14,803; left out are 327 untitled articles, KLARIFIKASI 253, BENAR 183, BELUM TERBUKTI 42 and similar. Google: Salah, "False dan misleading" and Sesat dominate; Missing Context (57) is left out. Counting scams as false is a choice to discuss: they are false claims, but not always political hoaxes. Google: 178 reviews came from the derived queries, 1,867 from the AFP and Tirto listings.</aside>
 </section>
 
 <section class="slide" id="s-1-2">
@@ -466,7 +501,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-1-3">
   <p class="label">Part 1 · track 1 · step 1.3: similar to a known hoax</p>
-  <h2>At the looser 0.70 cutoff, 14,538 posts (30.8%) get the hoax label; all are candidates</h2>
+  <h2>The 0.70 cutoff sits just above the median similarity, so 14,538 posts (30.8%) get the hoax label</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -479,8 +514,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>14,538</b><span>posts labelled hoax (30.8%)</span></div>
-      <div class="read"><b>32,737</b><span>posts sent to manual review (69.2%)</span></div>
+      <div class="chart-panel"><img src="$chart_hoax_similarity" alt="Histogram of each post's similarity to its closest false-rated claim, peaking near 0.67; 14,538 posts at 0.70 or above get the hoax label, 303 at 0.85 or above"></div>
       <div class="read warn"><b>0 of 24</b><span>posts above 0.70 made their matched fact-check's claim, in exploratory checks for the 3 December update</span></div>
     </div>
   </div>
@@ -488,7 +522,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">Treat the 14,538 as a pool to sample from for coding, not as a count of hoaxes. Every later table that uses the hoax label inherits this.</aside>
 </section>
 
-<section class="slide" id="track2">
+<section class="slide" id="track2" data-tab="Track 2: AI-generated">
   <p class="label">Part 1 · track 2: AI-generated / deepfake label</p>
   <h2>Track 2 pools detector scores and reply signals; any disagreement goes to manual review</h2>
   <div class="flow" style="height:320px" data-edges="in.r ct.l; ct.t tt.l; ct.r ig.l; ct.b vv.l; in.b cr.l; cr.r rp.l; tt.r ag.l; ig.r ag.l; vv.r ag.l; rp.r ag.l; ag.t ai.l Synthetic; ag.r au.l Real; ag.b un.l Disagree">
@@ -504,7 +538,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     <div class="node" data-n="au" data-goto="s-2-5" data-b="976 132 160 56">Authentic</div>
     <div class="node" data-n="un" data-goto="s-2-5" data-b="976 234 160 56">Uncertain: manual review</div>
   </div>
-  <p class="caveat">Only 309 of 4,762 video posts (6.5%) still have media on X, and all 309 are thumbnails (step 0.5), so the video check sees still images only.</p>
+  <p class="caveat">Only 309 of 4,762 video posts (6.5%) have media that can be downloaded, and all 309 are thumbnails (step 0.5), so the video check sees still images only.</p>
   <aside class="notes">Each content type gets its own detector, and replies add a second, independent signal: the community calling a post "AI" or "editan", and Grok's verdict when someone asked it. The next slide shows how "Do the signals agree?" would be decided.</aside>
 </section>
 
@@ -524,14 +558,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read">
-        <table class="mini">
-          <tr><th>Detector</th><th class="n">Votes AI</th></tr>
-          <tr><td>XLM-RoBERTa</td><td class="n">9.6%</td></tr>
-          <tr><td>IndoBERT</td><td class="n">0.1%</td></tr>
-          <tr><td>mmBERT</td><td class="n">48.7%</td></tr>
-        </table>
-      </div>
+      <div class="chart-panel"><img src="$chart_text_detector_votes" alt="Share of 19,490 text posts each detector calls AI: XLM-RoBERTa 9.6%, IndoBERT 0.1%, mmBERT 48.7%; the two-of-three vote 7.0%"></div>
       <div class="read"><b>1,357</b><span>posts (7.0%) are synthetic by two-of-three vote; 18,133 are real</span></div>
     </div>
   </div>
@@ -554,15 +581,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read">
-        <table class="mini">
-          <tr><th>Detector</th><th class="n">Votes AI</th></tr>
-          <tr><td>Community Forensics</td><td class="n">0.8%</td></tr>
-          <tr><td>OpenFake</td><td class="n">10.2%</td></tr>
-          <tr><td>ConvNeXt</td><td class="n">56.3%</td></tr>
-        </table>
-      </div>
-      <div class="read"><b>724</b><span>images (6.6%) are synthetic by vote; 10,193 are real</span></div>
+      <div class="chart-panel"><img src="$chart_image_detector_votes" alt="Share of 10,917 images each detector calls AI: Community Forensics 0.8%, OpenFake 10.2%, ConvNeXt 56.3%; the two-of-three vote 6.6%"></div>
       <div class="read warn"><b>Known weak spots</b><span>OpenFake flags real screenshots, chyrons and memes as fake; the ConvNeXt model is a student project with 81.5% accuracy on its own test set.</span></div>
     </div>
   </div>
@@ -619,7 +638,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-2-5">
   <p class="label">Part 1 · track 2 · step 2.5: do the signals agree?</p>
-  <h2>2,094 posts (4.4%) are labelled AI-generated; all 16,630 replies stay uncertain without a signal</h2>
+  <h2>2,094 posts (4.4%) are labelled AI-generated; replies stay uncertain because nothing scores them</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -632,9 +651,8 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>2,094</b><span>AI-generated (4.4%)</span></div>
-      <div class="read"><b>28,534</b><span>authentic (60.4%)</span></div>
-      <div class="read"><b>16,647</b><span>uncertain (35.2%); 16,630 of them are replies, which no detector scores</span></div>
+      <div class="chart-panel"><img src="$chart_ai_label_by_post_type" alt="AI label by post type: originals 10% AI-generated, 90% authentic; quotes 2% AI-generated, 98% authentic; replies nearly all uncertain"></div>
+      <div class="read"><b>2,094</b><span>AI-generated (4.4%), 28,534 authentic (60.4%), 16,647 uncertain (35.2%), 16,630 of them replies</span></div>
     </div>
   </div>
   <p class="caveat">The next slide is the board's proposed voting rule, which this step does not implement yet.</p>
@@ -664,7 +682,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">Decisions to make here: the values of k and x for community replies, and whether Grok counts as a vote at all, since its verdicts are Grok's opinion, not verification. Fixing thresholds before looking at results keeps the label from being tuned to a preferred answer.</aside>
 </section>
 
-<section class="slide">
+<section class="slide" data-tab="Tracks 3–6">
   <p class="label">Part 2 · spread and analysis</p>
   <h2>Part 2 adds account, buzzer, narrative and traction labels, then merges all six for analysis</h2>
   <div class="flow" style="height:456px" data-edges="in.r a1.l; in.r b1.l; in.r c1.l; in.r d1.l; a1.r a2.l; b1.r b2.l; b2.r b3.l; c1.r c2.l; d1.r d2.l; p1.b mg.t; a2.r mg.l; b3.r mg.l; c2.r mg.l; d2.r mg.l; mg.b na.t; na.b an.t; an.b et.t">
@@ -751,8 +769,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>185</b><span>buzzer-labelled accounts; 4,195 uncertain, 19,785 organic</span></div>
-      <div class="read"><b>6,962</b><span>posts (14.7%) by buzzer-labelled accounts</span></div>
+      <div class="chart-panel"><img src="$chart_buzzer_shares" alt="Buzzer-labelled accounts are 0.8% of 24,165 accounts but wrote 15% of 47,275 posts; uncertain 17% of accounts, 22% of posts; organic 82% of accounts, 63% of posts"></div>
       <div class="read warn"><b>Shared content over-counts</b><span>It counts organic quoting of one image (2,211 quotes) and the over-merged clusters of step 0.7. Accounts flagged: burst 161, shared content 896, low follower ratio 3,525.</span></div>
     </div>
   </div>
@@ -809,8 +826,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>28,001</b><span>posts (59.2%) with no likes, reposts or replies</span></div>
-      <div class="read"><b>82%</b><span>of all engagement goes to the top 1% of posts</span></div>
+      <div class="chart-panel"><img src="$chart_engagement_concentration" alt="Cumulative share of engagement against the share of most-engaged posts, log scale: the top 1% of posts hold 82% of engagement; 59% of posts have none"></div>
       <div class="read"><b>41</b><span>posts link to a tipping or shop domain</span></div>
     </div>
   </div>
@@ -818,7 +834,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">With 41 flagged posts, monetization cannot carry H2 yet. Paid X accounts and creator revenue sharing are not visible in the export.</aside>
 </section>
 
-<section class="slide" id="merge">
+<section class="slide" id="merge" data-tab="Merge and analyze">
   <p class="label">Part 2 · merge and analyze: merged dataset</p>
   <h2>All six labels join the 47,275 posts in one table of 226 columns</h2>
   <div class="step-grid">
@@ -855,9 +871,8 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>15,866</b><span>communities; 15,636 hold one account; the largest holds 814</span></div>
-      <div class="read"><b>870</b><span>cascades with 2 or more posts, holding 6,185 posts (13.1%)</span></div>
-      <div class="read"><b>2,233</b><span>posts in the largest cascade</span></div>
+      <div class="chart-panel"><img src="$chart_community_sizes" alt="Accounts by the size of their community: 15,636 alone (65%), 463 in communities of 2 to 9, 833 in 10 to 99, 7,233 in communities of 100 or more"></div>
+      <div class="read"><b>870</b><span>cascades with 2 or more posts hold 6,185 posts (13.1%); the largest has 2,233</span></div>
     </div>
   </div>
   <p class="caveat">Rerun after the step 4.1 fix: communities built on mentions alone do not show who amplifies whom.</p>
@@ -881,7 +896,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <div class="read">
         <table class="mini">
           <tr><th>Posts</th><th class="n">AI-generated</th><th class="n">Authentic</th><th class="n">Uncertain</th></tr>
-          <tr><td>Hoax</td><td class="n">600</td><td class="n">9,120</td><td class="n">4,818</td></tr>
+          <tr><td>Hoax</td><td class="n hot">600</td><td class="n">9,120</td><td class="n">4,818</td></tr>
           <tr><td>Manual review</td><td class="n">1,494</td><td class="n">19,414</td><td class="n">11,829</td></tr>
         </table>
       </div>
@@ -927,19 +942,8 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <p class="code">Board: "Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts" · Code: <code>pipeline/layer3_analyze/analysis/rq1c_narratives.py</code></p>
     </div>
     <div class="out">
-      <h3>Output: buzzer-labelled share of authors</h3>
-      <div class="read">
-        <table class="mini">
-          <tr><th>Narrative cluster</th><th class="n">AI hoax posts</th><th class="n">AI hoax</th><th class="n">Other</th></tr>
-          <tr><td>affan, dpr, kurniawan</td><td class="n">255</td><td class="n">7.5%</td><td class="n">2.0%</td></tr>
-          <tr><td>dpr, 000, indonesia</td><td class="n">97</td><td class="n">13.6%</td><td class="n">5.1%</td></tr>
-          <tr><td>affan, rumah, kurniawan</td><td class="n">80</td><td class="n">9.2%</td><td class="n">2.3%</td></tr>
-          <tr><td>bubarkandpr, polisipembunuh, polisipembunuhrakyat</td><td class="n">61</td><td class="n">15.7%</td><td class="n">2.6%</td></tr>
-          <tr><td>bubarkan, dpr, rakyat</td><td class="n">57</td><td class="n">19.2%</td><td class="n">2.3%</td></tr>
-          <tr><td>dpr, rakyat, gaji</td><td class="n">49</td><td class="n">2.0%</td><td class="n">0.9%</td></tr>
-          <tr><td>bishis, propjer, detikcom</td><td class="n">1</td><td class="n">0%</td><td class="n">0.4%</td></tr>
-        </table>
-      </div>
+      <h3>Output</h3>
+      <div class="chart-panel"><img src="$chart_rq1c_buzzer_shares" alt="Share of authors labelled buzzer, per narrative cluster: higher among authors of AI hoax candidates than among other authors in six of seven clusters, for example 19.2% against 2.3% in bubarkan, dpr, rakyat"></div>
     </div>
   </div>
   <p class="caveat">Every input is a candidate label (hoax, AI, buzzer, narrative), and only 41 posts carry a monetization flag, so H2 cannot be tested yet. "com, polri, kompas" has no AI hoax candidate.</p>
@@ -975,7 +979,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <aside class="notes">The salt lives in .env, so pseudonyms are stable across runs but cannot be reversed without it.</aside>
 </section>
 
-<section class="slide">
+<section class="slide" data-tab="Next steps">
   <p class="label">Proposal · RQ-to-pipeline mapping</p>
   <h2>Proposal: five response-gap metrics would carry the RQ1 labels into RQ2's policy analysis</h2>
   <div class="flow" style="height:392px" data-edges="t0.r q1a.l; t1.r q1a.l; t2.r q1a.l; t3.r q1b.l; t4.r q1b.l; t5.r q1b.l; t6.r q1c.l; t7.r q1c.l; q1a.r m1.l; q1a.r m2.l; q1a.r m3.l; q1b.r m4.l; q1c.r m5.l; m1.r q2a.l; m2.r q2a.l; m3.r q2a.l; m4.r q2a.l; m5.r q2a.l; q2a.r q2b.l; pd.r q2b.l; iv.r q2b.l; q2b.b rc.t">
@@ -1107,6 +1111,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     current = clamp(n);
     slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
     history.replaceState(null, "", "#" + (current + 1));
+    updateTabs();
   }
   function fit() {
     const scale = Math.min(innerWidth / 1280, innerHeight / 720);
@@ -1126,11 +1131,44 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   }
   document.querySelectorAll("[data-goto]").forEach((element) => slideIndex(element.dataset.goto));
 
+  // Tabs: a slide with data-tab starts a section that runs to the next one. Hovering a tab lists its slides.
+  if (!slides[0].dataset.tab) throw new Error("the first slide needs a data-tab");
+  const sections = [];
+  slides.forEach((slide, i) => {
+    if (slide.dataset.tab) sections.push({ name: slide.dataset.tab, start: i, end: i });
+    sections[sections.length - 1].end = i;
+  });
+  const tabs = document.createElement("nav");
+  tabs.className = "tabs";
+  sections.forEach((section) => {
+    section.element = document.createElement("div");
+    section.element.className = "tab";
+    section.element.innerHTML = '<div class="tab-name"></div><ol class="tab-menu"></ol>';
+    const name = section.element.querySelector(".tab-name");
+    name.textContent = section.name;
+    name.addEventListener("click", () => jump(section.start));
+    for (let i = section.start; i <= section.end; i++) {
+      const label = slides[i].querySelector(".label");
+      const item = document.createElement("li");
+      item.textContent = (i + 1) + "  " + (label ? label.textContent.split(" · ").pop() : "Cover");
+      item.addEventListener("click", () => jump(i));
+      section.element.querySelector(".tab-menu").appendChild(item);
+    }
+    tabs.appendChild(section.element);
+  });
+  deck.appendChild(tabs);
+  function updateTabs() {
+    sections.forEach((section) => {
+      section.element.classList.toggle("active", current >= section.start && current <= section.end);
+      section.element.querySelectorAll("li").forEach((item, k) => item.classList.toggle("current", section.start + k === current));
+    });
+  }
+
   // Slide menu: number, label and title of every slide. M or a click on the page counter opens it.
   const menu = document.createElement("nav");
   menu.className = "menu";
-  menu.innerHTML = '<p class="menu-help">Click a slide · ← → next and previous · type a number, then Enter · ' +
-    'B back after a jump · M menu · N notes · Esc close</p><ol></ol>';
+  menu.innerHTML = '<p class="menu-help">Click a slide · tabs at the top jump to a section · ← → next and previous · ' +
+    'type a number, then Enter · B back after a jump · M menu · N notes · Esc close</p><ol></ol>';
   slides.forEach((slide, i) => {
     const item = document.createElement("li");
     item.innerHTML = '<span class="menu-n"></span><span class="menu-label"></span><span class="menu-title"></span>';
@@ -1185,6 +1223,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     event.preventDefault();
   });
   deck.addEventListener("click", (event) => {
+    if (event.target.closest(".tabs")) return;
     const box = event.target.closest("[data-goto]");
     if (box) jump(slideIndex(box.dataset.goto));
     else if (event.target.closest(".counter")) openMenu();
