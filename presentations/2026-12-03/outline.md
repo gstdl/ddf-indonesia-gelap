@@ -112,12 +112,13 @@ Caveat: these checks were run by an AI agent during pipeline development, not by
 
 ## 11. Human coding turns these signals into evidence for both research questions
 
-| Question | Material | State |
+| Question | Material | Human coding |
 |---|---|---|
-| RQ1 — how common debunked claims and documented AI were in the DPR wave | 222-post stratified sample, two reviewers, κ ≥ 0.7 | Guide and sample ready |
-| RQ1 — how confirmed claims spread through replies and quotes | 1,012 fact-checks → candidate posts → human screening | Ready for scope coding |
-| RQ1 — how fact-checked hoaxes changed with generative AI | Keywords, topics and actors before vs after (Komdigi); 275-item sample to validate the AI keyword count | Done; sample ready |
-| RQ2 — labelling policy | AI disclosure code in the coded sample | Code added |
-| Pipeline — all 47,275 posts through the board's pipeline | 25% sample, then the full export, end to end | Done; tables ready |
+| RQ1 — how common debunked claims and documented AI were in the DPR wave | 222-post stratified sample, two reviewers, κ ≥ 0.7 | Not started; first, both reviewers code the same 36 posts |
+| RQ1 — how confirmed claims spread through replies and quotes | 1,012 fact-checks → candidate posts → human screening | Not started; scope code (yes/no) per fact-check first |
+| RQ1 — how fact-checked hoaxes changed with generative AI | Keywords, topics and actors before vs after (Komdigi); 275-item sample to validate the AI keyword count | Analysis done; 275-item check not started |
+| RQ2 — labelling policy | AI disclosure code in the coded sample | Not started; coded along with the 222 posts |
+| Pipeline — all 47,275 posts through the board's pipeline | 25% sample, then the full export, end to end | Not needed; done |
 
-Caveat: no prevalence figure exists yet.
+Caveat: no prevalence figure exists yet: no sheet has been coded (status on 3 Dec 2026). All coding sheets are ready
+to download from the notebooks (`progress_2026-11-26.py`, `rq1b_confirmed_claims.py`, `fact_check_archive_trends.py`).
