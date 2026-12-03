@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-generated hoax pipeline: walkthrough of the Miro board</title>
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url($font_regular) format("woff2"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Hanken Grotesk"; src: url($font_italic) format("woff2"); font-weight: 100 900; font-style: italic; }
+:root { --fg: #ffffff; --muted: #9ca3af; --accent: #4fc3f7; --amber: #ffb74d; --green: #81c784; --card: #f4f4f1; --ink: #111111; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg); overflow: hidden;
+  font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+.deck { position: relative; width: 1280px; height: 720px; flex: none; }
+.slide { position: absolute; inset: 0; display: none; padding: 52px 64px 44px; overflow: hidden;
+  background: #000 url($background) no-repeat; background-size: auto 100%; background-position: -330px center; }
+.slide.active { display: block; }
+.label { font-style: italic; font-size: 15px; color: #e5e7eb; margin: 0 0 14px; }
+h1 { font-weight: 700; font-size: 30px; line-height: 1.25; margin: 0; max-width: 640px; }
+h2 { font-weight: 700; font-size: 31px; line-height: 1.22; margin: 0 0 22px; max-width: 1100px; }
+.reads { display: flex; gap: 14px; }
+.read { background: rgba(0, 0, 0, 0.78); border-left: 3px solid var(--accent); padding: 12px 16px; flex: 1; }
+.read b { display: block; font-size: 20px; line-height: 1.2; color: var(--accent); font-weight: 700; }
+.read span { display: block; font-size: 15px; line-height: 1.35; color: #e5e7eb; margin-top: 4px; }
+.read small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); margin-top: 8px; }
+.caveat { position: absolute; left: 64px; bottom: 30px; max-width: 1000px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.counter { position: absolute; right: 40px; bottom: 28px; font-size: 13px; color: var(--muted); cursor: pointer; }
+/* Jumps: boxes with data-goto open their step slide; the menu lists every slide. */
+.node[data-goto] { cursor: pointer; }
+.node[data-goto]:hover { box-shadow: 0 0 0 3px var(--accent); }
+.menu { display: none; position: fixed; inset: 0; z-index: 10; overflow-y: auto; padding: 28px 40px; background: rgba(0, 0, 0, 0.94); }
+body.show-menu .menu { display: block; }
+.menu-help { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.menu ol { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 28px; }
+.menu li { break-inside: avoid; display: grid; grid-template-columns: 30px 1fr; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.menu li:hover, .menu li.current { background: #1f2937; }
+.menu-n { grid-row: span 2; color: var(--accent); font-weight: 700; font-size: 14px; }
+.menu-label { font-size: 12px; font-style: italic; color: var(--muted); }
+.menu-title { font-size: 14px; line-height: 1.3; color: #f3f4f6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.typed { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 11; padding: 6px 14px; border-radius: 6px; background: #1f2937; color: #fff; font-size: 16px; }
+.typed:empty { display: none; }
+.notes { display: none; }
+body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 64px;
+  background: rgba(17, 24, 39, 0.96); border-top: 1px solid #374151; font-size: 15px; line-height: 1.45; color: #f3f4f6; }
+.cover .date { font-weight: 300; font-size: 96px; line-height: 1; margin: 64px 0 0; }
+.cover .rule { width: 3px; height: 190px; background: #fff; margin: 46px 0 34px 280px; }
+.cover .who { font-size: 18px; line-height: 1.45; margin-top: 26px; color: #f3f4f6; }
+.card { background: var(--card); color: var(--ink); border: 2px solid #000; border-radius: 18px; padding: 12px 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.3; }
+th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid #c9c9c3; vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #4b5563; }
+td.group { font-weight: 700; background: #e7e7e1; }
+/* Flow diagrams: boxes are placed by data-b="x y width height" (px); arrows come from data-edges. */
+.flow { position: relative; width: 1152px; background: rgba(0, 0, 0, 0.82); border-radius: 6px; }
+.flow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow path { fill: none; stroke: #d1d5db; stroke-width: 1.6; }
+.node { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 6px 10px; font-size: 15px; line-height: 1.25; border-radius: 6px; background: var(--card); color: var(--ink); }
+.node.io { background: var(--green); border-radius: 18px; font-weight: 700; }
+.node.src { background: #1f2937; color: #f3f4f6; border: 1px solid #6b7280; }
+.node.ask { background: #000; color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; font-weight: 700; }
+.node.rq { background: #000; color: #f3f4f6; border: 2px solid var(--accent); text-align: left; font-size: 14px; }
+.node.out { background: var(--amber); font-weight: 700; }
+.node.small { font-size: 13px; padding: 4px 8px; }
+.reads.open .read { min-height: 180px; padding: 18px 22px; }
+.reads.open .read b { font-size: 24px; }
+.reads.open .read span { font-size: 19px; margin-top: 8px; }
+.reads.open .read small { font-size: 15px; }
+.edge-label { position: absolute; transform: translate(-50%, -50%); background: #000; color: #e5e7eb;
+  font-size: 13px; padding: 1px 6px; border-radius: 4px; }
+.cap { position: absolute; font-size: 15px; line-height: 1.35; color: #e5e7eb; }
+.lane { position: absolute; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.legend { display: flex; gap: 18px; align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+/* Step slides: what a box does (light card, left) and what it produced in the full run (reads, right). */
+.step-grid { display: grid; grid-template-columns: 540px 1fr; gap: 22px; width: 1152px; align-items: start; }
+.does { background: var(--card); color: var(--ink); border: 2px solid #000; border-radius: 18px; padding: 16px 22px; }
+.step-grid h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #4b5563; }
+.out h3 { color: var(--muted); }
+.does ul { margin: 0; padding-left: 18px; font-size: 16px; line-height: 1.4; }
+.does li { margin: 0 0 8px; }
+.does .code { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: #4b5563; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
+.out { display: flex; flex-direction: column; gap: 12px; }
+.out .read b { font-size: 30px; line-height: 1.1; }
+.read.warn { border-left-color: var(--amber); }
+.read.warn b, .out .read.warn b { color: var(--amber); font-size: 18px; }
+table.mini { font-size: 14px; color: #e5e7eb; }
+.mini th, .mini td { border-bottom: 1px solid #374151; padding: 5px 8px; }
+.mini th { color: var(--muted); }
+.mini .n { text-align: right; font-variant-numeric: tabular-nums; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; }
+  .viewport { position: static; display: block; }
+  .deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: block; width: 1280px; height: 720px; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .notes, .menu, .typed { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="deck" id="deck">
+
+<section class="slide cover">
+  <div class="date">Pipeline</div>
+  <div class="rule"></div>
+  <h1>AI-generated hoaxes around #IndonesiaGelap: a walkthrough of the research pipeline</h1>
+  <div class="who">Muhammad Kanzia &amp; Gusti Anshari<br>Data &amp; Democracy Fellowship<br>Monash University Indonesia, 2026.</div>
+  <aside class="notes">Redrawn from the Miro board "MDDRH 2026 - Notes". Every area of the board is marked "DRAFT (for discussion)", so treat each slide as a proposal to discuss, not a settled design.</aside>
+</section>
+
+<section class="slide" id="overview">
+  <p class="label">Overview</p>
+  <h2>Four stages turn #IndonesiaGelap posts into six labels per post, and ethics review comes before any publication</h2>
+  <div class="flow" style="height:200px" data-edges="s1.r s2.l; s2.r s3.l; s3.r s4.l">
+    <div class="node io" data-n="s1" data-goto="pre" data-b="16 18 250 90">1. Collect and prepare posts</div>
+    <div class="node" data-n="s2" data-goto="track1" data-b="304 18 250 90">2. Label each post six ways</div>
+    <div class="node" data-n="s3" data-goto="merge" data-b="592 18 250 90">3. Merge and analyze networks</div>
+    <div class="node io" data-n="s4" data-goto="publish" data-b="880 18 250 90">4. Ethics review, then publish</div>
+    <div class="cap" data-b="20 122 242 70">Brandwatch export, normalize, cluster, extract text from media</div>
+    <div class="cap" data-b="308 122 242 70">Hoax, AI-generated, account, buzzer, narrative, traction</div>
+    <div class="cap" data-b="596 122 242 70">One dataset, then communities, cascades and traction</div>
+    <div class="cap" data-b="884 122 242 70">Anonymize accounts before anything is published</div>
+  </div>
+  <div class="reads" style="margin-top:22px;width:1152px">
+    <div class="read"><b>Research goal</b><span>Measure how much of the hoax content around #IndonesiaGelap is AI-generated or deepfake, and who spreads it.</span></div>
+    <div class="read"><b>Part 1: tracks 1–2</b><span>Pre-processing, then the hoax label and the AI-generated / deepfake label.</span></div>
+    <div class="read"><b>Part 2: tracks 3–6</b><span>Account, buzzer, narrative and traction labels, then merge and analyze.</span></div>
+  </div>
+  <aside class="notes">This is the whole pipeline on one slide. Stages 1 and 2 are part 1 of the board; stages 2 to 4 continue in part 2. The next two slides show the research questions the six labels answer.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Research design</p>
+  <h2>Two research questions split into five sub-questions; three of them test a hypothesis</h2>
+  <div class="card" style="width:1152px">
+    <table>
+      <tr><th style="width:21%">Sub-question</th><th style="width:20%">Hypothesis</th><th style="width:20%">Measures</th><th style="width:22%">Analysis</th><th>Output</th></tr>
+      <tr><td class="group" colspan="5">RQ1. To what extent were AI-generated hoaxes present in the #IndonesiaGelap discourse on X, and how did they spread?</td></tr>
+      <tr><td>RQ1a. How prevalent are AI-generated hoaxes, and in what formats?</td><td>Descriptive: no hypothesis</td><td>Hoax label, AI-generated label, media type, timestamp (tracks 1, 2)</td><td>Cross-tab hoax × AI-generated; share by format; time series</td><td>Distribution of AI-generated hoaxes</td></tr>
+      <tr><td>RQ1b. Who spreads them: buzzer networks or organic accounts?</td><td>H1. AI-generated hoaxes are amplified by coordinated buzzer networks</td><td>Buzzer label, account label, interaction network (tracks 3, 4)</td><td>Network metrics, communities, coordination; compare AI vs non-AI hoax cascades</td><td>Map of spreaders and buzzer communities</td></tr>
+      <tr><td>RQ1c. What narratives do they carry, and do spreaders seek traction to monetize?</td><td>H2. Spreaders seek traction to monetize: engagement, monetized links, paid accounts</td><td>Narrative label, traction and monetization signals (tracks 5, 6)</td><td>Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts</td><td>Narrative typology and evidence on traction-seeking</td></tr>
+      <tr><td class="group" colspan="5">RQ2. How well do Indonesia's current policy responses to hoaxes address the AI-generated hoax patterns found in RQ1, and what explains the gaps?</td></tr>
+      <tr><td>RQ2a. Where do policy and enforcement fall short of the observed patterns?</td><td>H3. Debunking covers AI-generated hoaxes less, and later, than other hoaxes</td><td>Response gap metrics: coverage, AI coverage, speed, enforcement, monetization</td><td>Compare gap metrics for AI vs non-AI hoaxes; map gaps to policy provisions</td><td>Measured response gaps</td></tr>
+      <tr><td>RQ2b. Why do these gaps exist?</td><td>Exploratory: no hypothesis</td><td>Policy documents (UU ITE, Komdigi, platform rules); interviews</td><td>Thematic coding of documents and interviews against the measured gaps</td><td>Explanations of gaps</td></tr>
+    </table>
+  </div>
+  <p class="caveat">Problem: AI-generated hoaxes around #IndonesiaGelap. Scale, spreaders, motives and policy response are unclear.</p>
+  <aside class="notes">Read across one row at a time: question, then hypothesis, then the labels it needs, then the analysis and output. RQ1a and RQ2b are descriptive or exploratory; H1 to H3 are the testable claims. The full RQ1 and RQ2 wording comes from the board's RQ-to-pipeline proposal.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Research design · integration</p>
+  <h2>All five outputs meet in one joint display, which yields the meta-inferences and policy recommendations</h2>
+  <div class="flow" style="height:272px" data-edges="o1.r in.l; o2.r in.l; o3.r in.l; o4.r in.l; o5.r in.l; in.r mi.l">
+    <div class="node io small" data-n="o1" data-b="24 20 330 40">RQ1a: distribution of AI-generated hoaxes</div>
+    <div class="node io small" data-n="o2" data-b="24 68 330 40">RQ1b: map of spreaders and buzzer communities</div>
+    <div class="node io small" data-n="o3" data-b="24 116 330 40">RQ1c: narrative typology, traction-seeking</div>
+    <div class="node io small" data-n="o4" data-b="24 164 330 40">RQ2a: measured response gaps</div>
+    <div class="node io small" data-n="o5" data-b="24 212 330 40">RQ2b: explanations of gaps</div>
+    <div class="node" data-n="in" data-b="440 91 320 90">Integration: joint display of quantitative and qualitative evidence per gap</div>
+    <div class="node io" data-n="mi" data-b="820 91 310 90">Meta-inferences and policy recommendations</div>
+  </div>
+  <p class="label" style="margin:20px 0 10px">Applies to all questions</p>
+  <div class="reads" style="width:1152px">
+    <div class="read"><b>Data</b><span>Brandwatch posts, replies, account metadata; fact-checks; policy documents; interviews</span></div>
+    <div class="read"><b>Method</b><span>The labeling pipeline and gap metrics, then policy coding and interviews</span></div>
+    <div class="read"><b>Validity</b><span>Cited detector papers, threshold sensitivity analysis, manual review, stated limitations</span></div>
+    <div class="read"><b>Ethics</b><span>Anonymize accounts, ethics review before publishing</span></div>
+  </div>
+  <aside class="notes">The design is mixed methods: the quantitative strand (RQ1, RQ2a) and the qualitative strand (RQ2b) are integrated per gap, not reported side by side. The four boxes at the bottom hold for every question.</aside>
+</section>
+
+<section class="slide" id="pre">
+  <p class="label">Part 1 · step 0: pre-processing</p>
+  <h2>Pre-processing turns every post, image and video into one text document before labeling</h2>
+  <div class="flow" style="height:348px" data-edges="bw.r ex.l; ex.r nm.l; nm.r mt.l; mt.b tx.t; mt.b im.t; mt.b vd.t; tx.b dc.t; im.b dc.t; vd.b dc.t; dc.l cl.r; cl.l lk.r; lk.l nx.r">
+    <div class="node io" data-n="bw" data-goto="s-0-1" data-b="24 24 200 64">Brandwatch: #IndonesiaGelap posts</div>
+    <div class="node" data-n="ex" data-goto="s-0-2" data-b="264 24 200 64">Export posts, media, replies, authors</div>
+    <div class="node" data-n="nm" data-goto="s-0-3" data-b="504 24 220 64">Normalize text: URLs, mentions, slang, language</div>
+    <div class="node ask" data-n="mt" data-goto="s-0-2" data-b="779 28 170 56">Media type?</div>
+    <div class="node" data-n="tx" data-goto="s-0-6" data-b="584 150 170 64">Text only: no extraction</div>
+    <div class="node" data-n="im" data-goto="s-0-4" data-b="779 150 170 64">Image: pHash, OCR, caption</div>
+    <div class="node" data-n="vd" data-goto="s-0-5" data-b="974 150 170 64">Video: keyframes, pHash, OCR, STT, caption</div>
+    <div class="node" data-n="dc" data-goto="s-0-6" data-b="764 264 200 64">One document per post (source fields kept)</div>
+    <div class="node" data-n="cl" data-goto="s-0-7" data-b="504 264 220 64">Cluster near-duplicates, keep all posts</div>
+    <div class="node" data-n="lk" data-goto="s-0-8" data-b="264 264 200 64">Link replies, reposts, quotes to parents</div>
+    <div class="node io" data-n="nx" data-goto="track1" data-b="24 264 200 64">To labeling: tracks 1–2, then part 2</div>
+  </div>
+  <div class="caveat legend">
+    <span><i style="background:var(--green)"></i>input or output</span>
+    <span><i style="background:var(--card)"></i>step</span>
+    <span><i style="border:2px solid var(--accent)"></i>decision</span>
+    <span><i style="background:#1f2937;border:1px solid #6b7280"></i>source or detector</span>
+    <span><i style="background:var(--amber)"></i>label assigned</span>
+  </div>
+  <aside class="notes">Read the snake: left to right along the top, down through the media branch, then right to left along the bottom. pHash is a perceptual image hash, OCR reads text in images, STT transcribes speech. Near-duplicates are clustered but every post is kept, so counts are not deduplicated away.</aside>
+</section>
+
+<section class="slide" id="s-0-1">
+  <p class="label">Part 1 · pre-processing · step 0.1: export</p>
+  <h2>The Brandwatch export holds 94,736 posts; the 47,275 from X go forward</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Reads the Brandwatch "Bulk Mentions Download" CSV as it is: 177 columns, dates converted to UTC.</li>
+        <li>Renames the fields later steps use: author, text, media links, reply and quote links, follower and engagement counts.</li>
+        <li>Keeps X posts only: rows whose URL is an X status link. This filter is not on the board.</li>
+      </ul>
+      <p class="code">Board: "Export posts, media, replies, authors" · Code: <code>pipeline/layer1_prepare/export.py</code>, <code>x_only.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>47,275</b><span>X posts, 1 August to 31 October 2025 (UTC): 50% of the export</span></div>
+      <div class="read"><b>47,461</b><span>rows from other platforms dropped: YouTube 30,766, Facebook 14,217, Instagram 2,478</span></div>
+    </div>
+  </div>
+  <p class="caveat">The export is what Brandwatch's query captured, not all activity on X.</p>
+  <aside class="notes">Every later step works on these 47,275 posts. All step results come from the full run of 2 to 3 December 2026; presentations/pipeline_walktrough_stats.py reproduces every number.</aside>
+</section>
+
+<section class="slide" id="s-0-2">
+  <p class="label">Part 1 · pre-processing · step 0.2: download media</p>
+  <h2>X still serves 90% of photo posts' images but only 6.5% of video posts' media</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Takes the first media link of every photo or video post and downloads the file once; reruns reuse it.</li>
+        <li>A post becomes a text post when the export lists no media link or X answers 403, 404 or 410 (media removed).</li>
+        <li>Sets each post's media type: text, image or video.</li>
+      </ul>
+      <p class="code">Board: "Export posts, media, replies, authors" · Code: <code>pipeline/layer1_prepare/download_media.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>16,658</b><span>of 18,398 photo posts (90.5%) still have their image</span></div>
+      <div class="read"><b>309</b><span>of 4,762 video posts (6.5%) still have media; step 0.5 shows these are thumbnails</span></div>
+      <div class="read"><b>6,193</b><span>media posts become text posts: 4,470 with no media link, 1,723 removed from X</span></div>
+    </div>
+  </div>
+  <p class="caveat">Media were downloaded on 2 December 2026, so only what was still on X then can be analysed. The download took 49 minutes.</p>
+  <aside class="notes">Media loss is a data limitation for RQ1: deleted posts and removed media are exactly the ones a platform or author may have taken down, possibly because they were hoaxes.</aside>
+</section>
+
+<section class="slide" id="s-0-3">
+  <p class="label">Part 1 · pre-processing · step 0.3: normalize</p>
+  <h2>Normalization replaces slang in at least 48.5% of posts and masks every link and mention</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Links become HTTPURL and @mentions become @USER (the IndoBERTweet convention).</li>
+        <li>Indonesian slang words become formal words from the colloquial Indonesian lexicon (Salsabila et al. 2018).</li>
+        <li>Hashtags, casing and the raw text are kept; no language is filtered or translated.</li>
+        <li>Made-up example: "@budi gk bisa liat dpr nya, cek https://t.co/abc yg ini" becomes "@USER enggak bisa lihat dpr nya, cek HTTPURL yang ini".</li>
+      </ul>
+      <p class="code">Board: "Normalize text: URLs, mentions, slang, language" · Code: <code>pipeline/layer1_prepare/normalize.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>22,927</b><span>posts (48.5%) had at least one slang word replaced; 64,648 words in all</span></div>
+      <div class="read"><b>16,222</b><span>posts (34.3%) contain a link; 17,404 (36.8%) contain a mention</span></div>
+    </div>
+  </div>
+  <p class="caveat">Slang counts compare words before and after; a post where one word became several is not counted, so 48.5% is a lower bound.</p>
+  <aside class="notes">The language column from Brandwatch is kept but not used to filter: mixed Indonesian and English posts stay in.</aside>
+</section>
+
+<section class="slide" id="s-0-4">
+  <p class="label">Part 1 · pre-processing · step 0.4: image</p>
+  <h2>84.7% of the 16,658 images carry readable text, so many claims sit inside the picture</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Florence-2-large reads every image twice: OCR for the text in it, and a one-line caption.</li>
+        <li>A perceptual hash (pHash) fingerprints the image, so copies can be matched in step 0.7.</li>
+        <li>OCR and caption are joined into the post's media text.</li>
+        <li>Also reads the photos of 1,855 posts with 3 words or fewer of their own, for the RQ1b search (not on the board).</li>
+      </ul>
+      <p class="code">Board: "Image: pHash, OCR, caption" · Code: <code>pipeline/layer1_prepare/image.py</code>, <code>short_post_image_text.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>14,112</b><span>images (84.7%) have 5 or more words of text; 9,698 (58.2%) have 20 or more</span></div>
+      <div class="read"><b>8.2 hours</b><span>to read the images: 78% of the full run's 10.5 hours of compute</span></div>
+      <div class="read warn"><b>Captions are in English</b><span>For example "A man and a woman standing next to each other in a room." Posts are Indonesian; with captions in, image posts formed their own narrative cluster, so step 5.1 leaves captions out.</span></div>
+    </div>
+  </div>
+  <p class="caveat">Short photo posts: 1,697 of 1,855 still have the photo, and 1,387 of those carry 5 or more words of text.</p>
+  <aside class="notes">OCR matters because a claim posted as a screenshot or poster has no text of its own. The caption example is generic on purpose: no post text is shown in this deck.</aside>
+</section>
+
+<section class="slide" id="s-0-5">
+  <p class="label">Part 1 · pre-processing · step 0.5: video</p>
+  <h2>All 309 surviving video posts are thumbnails, so no speech or audio gets analysed</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>For a video file: a keyframe every 2 seconds (at most 10), the audio track as 16 kHz WAV, and Whisper speech-to-text.</li>
+        <li>OCR on every keyframe; a caption and pHash of the middle keyframe.</li>
+        <li>The export gives X videos only as a still thumbnail; then the thumbnail is the one keyframe and there is no audio.</li>
+      </ul>
+      <p class="code">Board: "Video: keyframes, pHash, OCR, STT, caption" · Code: <code>pipeline/layer1_prepare/video.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>309</b><span>video posts with media: all 309 are thumbnails, 0 are video files</span></div>
+      <div class="read"><b>0</b><span>transcripts; the audio deepfake models of step 2.3 never run</span></div>
+      <div class="read warn"><b>Video checks need the files</b><span>Deepfake video detection needs the videos themselves, which the Brandwatch export does not provide.</span></div>
+    </div>
+  </div>
+  <p class="caveat">OCR text and a caption exist for all 309 thumbnails.</p>
+  <aside class="notes">Video is the form fact-checkers name most (3 December update), so this gap matters for RQ1a. Getting the files would need another collection route.</aside>
+</section>
+
+<section class="slide" id="s-0-6">
+  <p class="label">Part 1 · pre-processing · step 0.6: one document per post</p>
+  <h2>Each post becomes one document; 35.9% of them include text read from media</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Text posts pass through without extraction ("Text only").</li>
+        <li>Image and video posts add their media text: OCR, caption and transcript.</li>
+        <li>The normalized post text and the media text are joined into one document per post; every source field is kept.</li>
+      </ul>
+      <p class="code">Board: "Text only: no extraction", "One document per post (source fields kept)" · Code: <code>pipeline/layer1_prepare/text_only.py</code>, <code>document.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>47,275</b><span>documents: 30,308 from text posts, 16,658 from image posts, 309 from video posts</span></div>
+      <div class="read"><b>16,967</b><span>documents (35.9%) include media text</span></div>
+      <div class="read"><b>32</b><span>words in the median document</span></div>
+    </div>
+  </div>
+  <p class="caveat">The hoax matcher and the near-duplicate clustering read the whole document, so English captions and OCR noise travel into them; narrative coding (step 5.1) leaves captions out.</p>
+  <aside class="notes">One document per post is what makes the later steps simple: the hoax matcher and the clustering read the same field, and narrative coding reads it without the caption.</aside>
+</section>
+
+<section class="slide" id="s-0-7">
+  <p class="label">Part 1 · pre-processing · step 0.7: cluster near-duplicates</p>
+  <h2>Near-duplicate linking chains 7,205 posts into one cluster, so the rule needs tightening</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Embeds every document with a multilingual sentence model (paraphrase-multilingual-MiniLM-L12-v2).</li>
+        <li>Links two posts when their documents reach cosine similarity 0.90 or their images differ in 8 or fewer of 64 pHash bits.</li>
+        <li>A cluster is every post reachable through such links; no post is dropped.</li>
+      </ul>
+      <p class="code">Board: "Cluster near-duplicates, keep all posts" · Code: <code>pipeline/layer1_prepare/cluster.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>30,334</b><span>clusters; 2,657 have 2 or more posts and hold 19,598 posts (41.5%)</span></div>
+      <div class="read"><b>2,227</b><span>posts share one image: 2,211 quotes by 2,199 accounts, 28 to 31 August 2025</span></div>
+      <div class="read warn"><b>Links chain</b><span>If A matches B and B matches C, A and C share a cluster. The largest cluster holds 7,205 posts (5,112 image, 2,056 text) whose texts are unrelated.</span></div>
+    </div>
+  </div>
+  <p class="caveat">The buzzer score's shared-content feature (step 4.2) counts posts in these clusters, so over-merging inflates it.</p>
+  <aside class="notes">A fix to discuss: cluster by text and by image separately, or use a stricter rule than connected components, such as requiring a match to the cluster's first post.</aside>
+</section>
+
+<section class="slide" id="s-0-8">
+  <p class="label">Part 1 · pre-processing · step 0.8: link to parents</p>
+  <h2>The export has no reposts, and only 21.5% of reply and quote parents are in the data</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Post type from Brandwatch's engagement type: original, reply, repost or quote.</li>
+        <li>Parent: replies from the "reply to" link; quotes from the first other X status link in the expanded URLs.</li>
+        <li>A parent outside the dataset keeps its id, so the link is not lost.</li>
+      </ul>
+      <p class="code">Board: "Link replies, reposts, quotes to parents" · Code: <code>pipeline/layer1_prepare/link.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>0 reposts</b><span>18,495 originals, 16,673 replies and 12,107 quotes</span></div>
+      <div class="read"><b>5,315</b><span>of 24,740 parent links (21.5%) point to a post in the dataset; 86.0% of replies and quotes have a parent id</span></div>
+      <div class="read"><b>24,165</b><span>distinct authors</span></div>
+    </div>
+  </div>
+  <p class="caveat">Without reposts, spread through reposting cannot be measured (sticky note on track 4).</p>
+  <aside class="notes">This is the input of every labeling track. Parents outside the dataset are posts the Brandwatch query did not capture, often the original post that started a thread.</aside>
+</section>
+
+<section class="slide" id="track1">
+  <p class="label">Part 1 · track 1: hoax label</p>
+  <h2>Track 1 labels a post a hoax when a fact-checker rated its claim false or it resembles a known hoax</h2>
+  <div class="flow" style="height:330px" data-edges="in.r km.l; in.r cf.l; in.r gf.l; km.r d1.l; cf.r d1.l; gf.r d1.l; d1.t hx.l Yes; d1.r d2.l No; d2.t hx.b Yes; d2.b mr.t No; hx.r fn.l; mr.r fn.l">
+    <div class="node io" data-n="in" data-b="16 134 170 72">Linked posts from pre-processing</div>
+    <div class="node src" data-n="km" data-goto="s-1-1" data-b="236 50 180 52">Komdigi</div>
+    <div class="node src" data-n="cf" data-goto="s-1-1" data-b="236 144 180 52">CekFakta</div>
+    <div class="node src" data-n="gf" data-goto="s-1-1" data-b="236 238 180 52">Google Fact Check</div>
+    <div class="node ask" data-n="d1" data-goto="s-1-2" data-b="466 134 220 72">Claimed false in any source?</div>
+    <div class="node out" data-n="hx" data-goto="s-1-3" data-b="736 20 210 56">Hoax</div>
+    <div class="node ask" data-n="d2" data-goto="s-1-3" data-b="736 134 210 72">Similar to a known hoax?</div>
+    <div class="node" data-n="mr" data-goto="s-1-3" data-b="736 252 210 64">Manual review: hoax or not hoax</div>
+    <div class="node io" data-n="fn" data-goto="merge" data-b="986 134 150 72">To the merged dataset (part 2)</div>
+  </div>
+  <p class="caveat">In exploratory checks for the 3 December update, 0 of 24 posts above the 0.70 similarity cutoff made the claim of their matched fact-check. A "Yes" from similarity alone is a candidate for review, not a label.</p>
+  <aside class="notes">The three fact-check sources are checked in parallel. The second question is where the risk sits: similarity finds candidates, but people decide what counts as a hoax. Those 0-of-24 checks were run by an AI agent, not the coders.</aside>
+</section>
+
+<section class="slide" id="s-1-1">
+  <p class="label">Part 1 · track 1 · step 1.1: fact-check sources</p>
+  <h2>Three archives supply 33,883 false-rated claims to match posts against; CekFakta is unreachable</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Komdigi: every item in its "Klarifikasi Hoaks" category, read from the site's JSON API.</li>
+        <li>TurnBackHoax (Mafindo, not on the board): every article; the title label such as "[SALAH]" is the rating.</li>
+        <li>Google Fact Check: 50 queries built from the posts (word pairs most distinctive of August 2025, such as "bubarkan dpr"), plus the full AFP and Tirto archives.</li>
+        <li>CekFakta: not built, because cekfakta.com times out from this machine.</li>
+      </ul>
+      <p class="code">Board: "Komdigi", "CekFakta", "Google Fact Check" · Code: <code>pipeline/layer2_label/track1_hoax/komdigi.py</code>, <code>turnbackhoax.py</code>, <code>google_fact_check.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Source</th><th class="n">Items</th><th class="n">Rated false</th></tr>
+          <tr><td>Komdigi, Dec 2018 to Nov 2026</td><td class="n">17,180</td><td class="n">all</td></tr>
+          <tr><td>TurnBackHoax, 2013 to 2026</td><td class="n">15,768</td><td class="n">14,803</td></tr>
+          <tr><td>Google Fact Check (AFP, Tirto, others)</td><td class="n">2,045</td><td class="n">1,975</td></tr>
+        </table>
+      </div>
+      <div class="read"><b>33,883</b><span>distinct false-rated claims after removing duplicates</span></div>
+    </div>
+  </div>
+  <p class="caveat">Komdigi's category holds only hoax clarifications, so every item counts as false. Google: 178 reviews came from the derived queries, 1,867 from the AFP and Tirto listings.</p>
+  <aside class="notes">Fact-checks show what was debunked, not what circulated on X. The derived queries keep the search tied to what the posts talk about instead of a hand-written keyword list.</aside>
+</section>
+
+<section class="slide" id="s-1-2">
+  <p class="label">Part 1 · track 1 · step 1.2: claimed false</p>
+  <h2>Only 303 posts (0.6%) clear the strict 0.85 match, and the top match is a false positive</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Keeps claims rated false: false, misleading, fabricated, scam, slander and similar labels. Satire and missing context do not count.</li>
+        <li>Embeds posts and claims with the multilingual sentence model of step 0.7.</li>
+        <li>A post is "claimed false" when its closest claim reaches cosine similarity 0.85.</li>
+      </ul>
+      <p class="code">Board: "Claimed false in any sources?" · Code: <code>pipeline/layer2_label/track1_hoax/claimed_false.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>303</b><span>posts (0.6%) at 0.85 or above, matching 113 different fact-checks</span></div>
+      <div class="read warn"><b>Top match: 34 posts</b><span>The fact-check matched most often is a TurnBackHoax debunk about Norma Risma; the posts matched to it discuss DPR allowances.</span></div>
+    </div>
+  </div>
+  <p class="caveat">A match is a candidate for human review, not a hoax. Match counts do not estimate prevalence.</p>
+  <aside class="notes">The Norma Risma example was found by an AI agent reading four of the 34 matched posts. Similar wording about money and victims is enough to clear the cutoff without making the same claim.</aside>
+</section>
+
+<section class="slide" id="s-1-3">
+  <p class="label">Part 1 · track 1 · step 1.3: similar to a known hoax</p>
+  <h2>At the looser 0.70 cutoff, 14,538 posts (30.8%) get the hoax label; all are candidates</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Same claims and model as step 1.2, with a looser cutoff: cosine similarity 0.70.</li>
+        <li>The hoax label is "hoax" when either check passes, otherwise "manual review".</li>
+        <li>Manual review is not built yet: no post has been checked by people.</li>
+      </ul>
+      <p class="code">Board: "Similar to a known hoax?", "Hoax", "Manual review" · Code: <code>pipeline/layer2_label/track1_hoax/similar_to_known_hoax.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>14,538</b><span>posts labelled hoax (30.8%)</span></div>
+      <div class="read"><b>32,737</b><span>posts sent to manual review (69.2%)</span></div>
+      <div class="read warn"><b>0 of 24</b><span>posts above 0.70 made their matched fact-check's claim, in exploratory checks for the 3 December update</span></div>
+    </div>
+  </div>
+  <p class="caveat">A prevalence estimate needs people to label a representative sample, including posts the matcher did not flag.</p>
+  <aside class="notes">Treat the 14,538 as a pool to sample from for coding, not as a count of hoaxes. Every later table that uses the hoax label inherits this.</aside>
+</section>
+
+<section class="slide" id="track2">
+  <p class="label">Part 1 · track 2: AI-generated / deepfake label</p>
+  <h2>Track 2 pools detector scores and reply signals; any disagreement goes to manual review</h2>
+  <div class="flow" style="height:320px" data-edges="in.r ct.l; ct.t tt.l; ct.r ig.l; ct.b vv.l; in.b cr.l; cr.r rp.l; tt.r ag.l; ig.r ag.l; vv.r ag.l; rp.r ag.l; ag.t ai.l Synthetic; ag.r au.l Real; ag.b un.l Disagree">
+    <div class="node io" data-n="in" data-b="16 94 160 64">Linked posts from pre-processing</div>
+    <div class="node ask" data-n="ct" data-b="216 94 170 64">Content type?</div>
+    <div class="node src" data-n="tt" data-goto="s-2-1" data-b="436 24 250 52">Text: SynthID + AI-text detector</div>
+    <div class="node src" data-n="ig" data-goto="s-2-2" data-b="436 100 250 52">Image: deepfake classifier</div>
+    <div class="node src" data-n="vv" data-goto="s-2-3" data-b="436 176 250 52">Video: video / audio deepfake models</div>
+    <div class="node src" data-n="cr" data-goto="s-2-4" data-b="216 254 170 52">Collect replies</div>
+    <div class="node src" data-n="rp" data-goto="s-2-4" data-b="436 254 250 52">Classify replies: community, Grok / AI</div>
+    <div class="node ask" data-n="ag" data-goto="s-2-5" data-b="736 120 190 80">Do the signals agree?</div>
+    <div class="node out" data-n="ai" data-goto="s-2-5" data-b="976 30 160 56">AI-generated / deepfake</div>
+    <div class="node" data-n="au" data-goto="s-2-5" data-b="976 132 160 56">Authentic</div>
+    <div class="node" data-n="un" data-goto="s-2-5" data-b="976 234 160 56">Uncertain: manual review</div>
+  </div>
+  <p class="caveat">Only 309 of 4,762 video posts (6.5%) still have media on X, and all 309 are thumbnails (step 0.5), so the video check sees still images only.</p>
+  <aside class="notes">Each content type gets its own detector, and replies add a second, independent signal: the community calling a post "AI" or "editan", and Grok's verdict when someone asked it. The next slide shows how "Do the signals agree?" would be decided.</aside>
+</section>
+
+<section class="slide" id="s-2-1">
+  <p class="label">Part 1 · track 2 · step 2.1: text detector</p>
+  <h2>The three text detectors disagree: one flags 48.7% of posts as AI, another 0.1%</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Scores the normalized text of 19,490 original and quote text posts; replies and reposts are handled elsewhere.</li>
+        <li>Three detectors of different architectures: XLM-RoBERTa (trained on English, Chinese and Vietnamese), IndoBERT (Indonesian) and mmBERT (German academic text).</li>
+        <li>Each votes AI at probability 0.5; two agreeing votes give "synthetic" or "real".</li>
+        <li>SynthID is not built: checking its watermark needs Google's private keys.</li>
+      </ul>
+      <p class="code">Board: "Text: SynthID + AI-text detector" · Code: <code>pipeline/layer2_label/track2_ai_generated/text_detector.py</code>, <code>quorum.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Detector</th><th class="n">Votes AI</th></tr>
+          <tr><td>XLM-RoBERTa</td><td class="n">9.6%</td></tr>
+          <tr><td>IndoBERT</td><td class="n">0.1%</td></tr>
+          <tr><td>mmBERT</td><td class="n">48.7%</td></tr>
+        </table>
+      </div>
+      <div class="read"><b>1,357</b><span>posts (7.0%) are synthetic by two-of-three vote; 18,133 are real</span></div>
+    </div>
+  </div>
+  <p class="caveat">None of the detectors has been tested on Indonesian tweets. The README requires a benchmark on known-origin Indonesian posts before these scores can support prevalence.</p>
+  <aside class="notes">The only Indonesian-trained detector almost never votes AI, and the German one votes AI on half the posts. With that spread, the vote mostly follows which two models happen to agree.</aside>
+</section>
+
+<section class="slide" id="s-2-2">
+  <p class="label">Part 1 · track 2 · step 2.2: image detector</p>
+  <h2>Image detectors split too: one flags 56.3% of images as AI, another 0.8%</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Scores the 10,917 images of original and quote posts; replies are not scored.</li>
+        <li>Three detectors: Community Forensics (ViT), OpenFake (SwinV2) and a ConvNeXt CNN.</li>
+        <li>The same two-of-three vote at probability 0.5.</li>
+      </ul>
+      <p class="code">Board: "Image: deepfake classifier" · Code: <code>pipeline/layer2_label/track2_ai_generated/image_detector.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Detector</th><th class="n">Votes AI</th></tr>
+          <tr><td>Community Forensics</td><td class="n">0.8%</td></tr>
+          <tr><td>OpenFake</td><td class="n">10.2%</td></tr>
+          <tr><td>ConvNeXt</td><td class="n">56.3%</td></tr>
+        </table>
+      </div>
+      <div class="read"><b>724</b><span>images (6.6%) are synthetic by vote; 10,193 are real</span></div>
+      <div class="read warn"><b>Known weak spots</b><span>OpenFake flags real screenshots, chyrons and memes as fake; the ConvNeXt model is a student project with 81.5% accuracy on its own test set.</span></div>
+    </div>
+  </div>
+  <aside class="notes">Most images in this data are screenshots and posters with text (step 0.4), exactly the kind OpenFake is known to over-flag.</aside>
+</section>
+
+<section class="slide" id="s-2-3">
+  <p class="label">Part 1 · track 2 · step 2.3: video detector</p>
+  <h2>The video check scores 195 thumbnails as still images; the audio models hear nothing</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Frames: the three image detectors, averaged over keyframes. Here each video has one keyframe, its thumbnail.</li>
+        <li>Audio: three English-trained speech-deepfake models (wav2vec2, HuBERT, WavLM) over 10-second windows.</li>
+        <li>Synthetic if either track is synthetic; real if the frames are real and the audio is real or absent.</li>
+      </ul>
+      <p class="code">Board: "Video: video / audio deepfake models" · Code: <code>pipeline/layer2_label/track2_ai_generated/video_detector.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>195</b><span>original and quote video posts scored</span></div>
+      <div class="read"><b>22</b><span>synthetic and 173 real, all from the thumbnail alone</span></div>
+      <div class="read"><b>0</b><span>posts with audio to score</span></div>
+    </div>
+  </div>
+  <p class="caveat">With thumbnails only, this step is an image check on 195 stills, not a video deepfake check.</p>
+  <aside class="notes">The code is ready for real video files; the data is what is missing.</aside>
+</section>
+
+<section class="slide" id="s-2-4">
+  <p class="label">Part 1 · track 2 · step 2.4: collect and classify replies</p>
+  <h2>Grok wrote 12.1% of replies, but replies give only 98 posts an AI signal</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Collects the 16,673 replies and groups them by the post they answer (12,086 posts).</li>
+        <li>A multilingual zero-shot model (mDeBERTa NLI) reads each reply: says AI, says real, or takes no stance (score 0.5 or more needed).</li>
+        <li>Per post, the latest Grok reply with a stance decides; otherwise the community majority; a tie gives no signal.</li>
+      </ul>
+      <p class="code">Board: "Collect replies", "Classify replies: community, Grok / AI" · Code: <code>pipeline/layer2_label/track2_ai_generated/collect_replies.py</code>, <code>classify_replies.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>2,017</b><span>of 16,673 replies (12.1%) are by Grok</span></div>
+      <div class="read"><b>1,874</b><span>posts get a reply signal: 1,776 real, 98 AI</span></div>
+      <div class="read"><b>321</b><span>of those are decided by Grok: 304 real, 17 AI</span></div>
+    </div>
+  </div>
+  <p class="caveat">README rule: Grok's verdicts are Grok's opinion, to be coded with the thread's context, not used as verification.</p>
+  <aside class="notes">This matches the sticky note: replies mostly discuss events and opinions, so few of them say anything about whether a post is AI-made.</aside>
+</section>
+
+<section class="slide" id="s-2-5">
+  <p class="label">Part 1 · track 2 · step 2.5: do the signals agree?</p>
+  <h2>2,094 posts (4.4%) are labelled AI-generated; all 16,630 replies stay uncertain without a signal</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Gathers each post's media signal (step 2.1, 2.2 or 2.3) and its reply signal (step 2.4).</li>
+        <li>AI-generated when every signal present says synthetic; authentic when every one says real; otherwise uncertain.</li>
+        <li>Only 111 posts have both signals, so most labels rest on one detector vote.</li>
+      </ul>
+      <p class="code">Board: "Do the signals agree?" · Code: <code>pipeline/layer2_label/track2_ai_generated/signals_agree.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>2,094</b><span>AI-generated (4.4%)</span></div>
+      <div class="read"><b>28,534</b><span>authentic (60.4%)</span></div>
+      <div class="read"><b>16,647</b><span>uncertain (35.2%); 16,630 of them are replies, which no detector scores</span></div>
+    </div>
+  </div>
+  <p class="caveat">The next slide is the board's proposed voting rule, which this step does not implement yet.</p>
+  <aside class="notes">Given the detector spread on the last three slides, the AI-generated label is a candidate list for coding, like the hoax label.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Part 1 · track 2: for discussion</p>
+  <h2>Proposed rule: one strong signal, or two agreeing votes with none against, decides the AI label</h2>
+  <div style="display:flex;gap:20px;width:1152px">
+    <div class="card" style="flex:1">
+      <table>
+        <tr><th style="width:24%">Signal</th><th style="width:34%">Votes AI</th><th style="width:20%">Votes Real</th><th>Abstains</th></tr>
+        <tr><td>Image / video / AI-text detector</td><td>Score ≥ 0.85</td><td>Score ≤ 0.15</td><td>Otherwise</td></tr>
+        <tr><td>SynthID text</td><td>Watermark detected</td><td>Never: no watermark is not proof of human</td><td>No watermark</td></tr>
+        <tr><td>Community replies</td><td>≥ k replies or ≥ x% of replies flag it ("AI", "editan", "rekayasa", "deepfake")</td><td>Never</td><td>Otherwise</td></tr>
+        <tr><td>Grok / AI reply</td><td>Its verdict says AI</td><td>Its verdict says real</td><td>It hedges or is missing</td></tr>
+      </table>
+    </div>
+    <div class="reads" style="flex-direction:column;width:330px">
+      <div class="read"><b>Strong signal → AI-generated</b><span>SynthID detected or a C2PA AI tag</span></div>
+      <div class="read"><b>2+ votes one way, none against</b><span>AI-generated or Authentic</span></div>
+      <div class="read"><b>Anything else</b><span>Uncertain: manual review</span></div>
+    </div>
+  </div>
+  <p class="caveat">Detector cutoffs from model papers or cards. Fix k and x before analysis. Report strict / default / loose runs as sensitivity analysis. The board marks this rule as drafted with Claude; it has not been agreed.</p>
+  <aside class="notes">Decisions to make here: the values of k and x for community replies, and whether Grok counts as a vote at all, since its verdicts are Grok's opinion, not verification. Fixing thresholds before looking at results keeps the label from being tuned to a preferred answer.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Part 2 · spread and analysis</p>
+  <h2>Part 2 adds account, buzzer, narrative and traction labels, then merges all six for analysis</h2>
+  <div class="flow" style="height:456px" data-edges="in.r a1.l; in.r b1.l; in.r c1.l; in.r d1.l; a1.r a2.l; b1.r b2.l; b2.r b3.l; c1.r c2.l; d1.r d2.l; p1.b mg.t; a2.r mg.l; b3.r mg.l; c2.r mg.l; d2.r mg.l; mg.b na.t; na.b an.t; an.b et.t">
+    <div class="node io" data-n="in" data-b="16 170 150 72">Linked posts from part 1</div>
+    <div class="lane" data-b="226 6 300 18">Track 3 · account</div>
+    <div class="node" data-n="a1" data-goto="s-3-1" data-b="226 26 490 56">Check verified status of the author</div>
+    <div class="node out" data-n="a2" data-goto="s-3-1" data-b="756 26 170 56">Verified / unverified</div>
+    <div class="lane" data-b="226 90 300 18">Track 4 · buzzer</div>
+    <div class="node small" data-n="b1" data-goto="s-4-1" data-b="226 110 230 72">Build interaction network: reposts, replies, quotes, mentions</div>
+    <div class="node small" data-n="b2" data-goto="s-4-2" data-b="486 110 230 72">Score accounts: burst posting, shared content, account age, follower ratio</div>
+    <div class="node out" data-n="b3" data-goto="s-4-2" data-b="756 118 170 56">Buzzer / organic / uncertain</div>
+    <div class="lane" data-b="226 190 300 18">Track 5 · narrative</div>
+    <div class="node" data-n="c1" data-goto="s-5-1" data-b="226 210 490 56">Narrative coding: IndoBERT clusters, classifier on coded sample</div>
+    <div class="node out" data-n="c2" data-goto="s-5-1" data-b="756 210 170 56">Narrative theme</div>
+    <div class="lane" data-b="226 276 300 18">Track 6 · traction and monetization</div>
+    <div class="node" data-n="d1" data-goto="s-6-1" data-b="226 296 490 56">Engagement, reach, follower growth, monetized links</div>
+    <div class="node out small" data-n="d2" data-goto="s-6-1" data-b="756 296 170 56">Traction score, monetization flags</div>
+    <div class="node io small" data-n="p1" data-goto="track1" data-b="966 8 170 56">From part 1: hoax and AI labels</div>
+    <div class="node small" data-n="mg" data-goto="merge" data-b="966 96 170 84">Merged dataset: posts, accounts, clusters, all labels</div>
+    <div class="node small" data-n="na" data-goto="network" data-b="966 206 170 72">Network analysis: communities, cascades, all labels</div>
+    <div class="node io small" data-n="an" data-goto="rq1a" data-b="966 304 170 72">Analysis: AI hoax spread, buzzers, narratives, traction</div>
+    <div class="node small" data-n="et" data-goto="publish" data-b="966 400 170 48">Ethics and anonymization review</div>
+  </div>
+  <aside class="notes">Each lane is one track and ends in one label. All four labels, plus the hoax and AI labels from part 1, join one merged dataset; network analysis and the final analysis run on that, and the ethics and anonymization review closes the pipeline.</aside>
+</section>
+
+<section class="slide" id="s-3-1">
+  <p class="label">Part 2 · track 3 · step 3.1: account label</p>
+  <h2>712 verified accounts, 2.9% of authors, wrote 13.4% of the posts</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Copies Brandwatch's "X Verified" flag of each post's author onto the post.</li>
+        <li>Nothing else about the account is used; the export has no account age.</li>
+      </ul>
+      <p class="code">Board: "Check verified status of the author" · Code: <code>pipeline/layer2_label/track3_account/check_verified.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>6,327</b><span>posts (13.4%) by verified accounts; 40,948 by unverified ones</span></div>
+      <div class="read"><b>712</b><span>of 24,165 authors (2.9%) are verified</span></div>
+    </div>
+  </div>
+  <p class="caveat">Since 2023 an X checkmark can be bought with a subscription, so verified does not mean an established or official account.</p>
+  <aside class="notes">Verified accounts post more than their share; news outlets and politicians are among them, which matters when reading the spreader maps.</aside>
+</section>
+
+<section class="slide" id="s-4-1">
+  <p class="label">Part 2 · track 4 · step 4.1: interaction network</p>
+  <h2>The author network holds only mention edges; a URL pattern bug drops every reply and quote</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>One edge from a post's author to each account it replies to, quotes, reposts or mentions.</li>
+        <li>Handles come from the parent post's link and the mentioned-authors field; edges are weighted by count and self-loops dropped.</li>
+      </ul>
+      <p class="code">Board: "Build interaction network: reposts, replies, quotes, mentions" · Code: <code>pipeline/layer2_label/track4_buzzer/interaction_network.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>19,411</b><span>edges among 13,267 accounts, carrying 26,019 mentions</span></div>
+      <div class="read"><b>0</b><span>reply, quote or repost edges</span></div>
+      <div class="read warn"><b>Fix before RQ1b</b><span>The code looks for <code>x.com/&lt;handle&gt;/status/</code>, but the export writes <code>twitter.com/&lt;handle&gt;/statuses/</code>: 0 of 16,594 reply links match. Quotes read <code>original_url</code>, which is the quote's own link.</span></div>
+    </div>
+  </div>
+  <p class="caveat">The communities in the network analysis step are built on this network, so they inherit the gap.</p>
+  <aside class="notes">This is a code bug, not a data limit: the reply links are in the export. Fixing the pattern and rerunning from this step adds the reply and quote edges.</aside>
+</section>
+
+<section class="slide" id="s-4-2">
+  <p class="label">Part 2 · track 4 · step 4.2: score accounts</p>
+  <h2>185 accounts (0.8%) are labelled buzzers, and they wrote 6,962 posts (14.7%)</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Three flags per author: burst (5 or more posts within 60 minutes), shared content (2 or more posts in a near-duplicate cluster that 3 or more authors posted within 60 minutes), follower ratio below 0.1.</li>
+        <li>Two or more flags: buzzer; none: organic; one: uncertain.</li>
+        <li>Account age is not in the export, so it is not scored.</li>
+      </ul>
+      <p class="code">Board: "Score accounts: burst posting, shared content, account age, follower ratio" · Code: <code>pipeline/layer2_label/track4_buzzer/score_accounts.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>185</b><span>buzzer-labelled accounts; 4,195 uncertain, 19,785 organic</span></div>
+      <div class="read"><b>6,962</b><span>posts (14.7%) by buzzer-labelled accounts</span></div>
+      <div class="read warn"><b>Shared content over-counts</b><span>It counts organic quoting of one image (2,211 quotes) and the over-merged clusters of step 0.7. Accounts flagged: burst 161, shared content 896, low follower ratio 3,525.</span></div>
+    </div>
+  </div>
+  <p class="caveat">The thresholds are a first guess; the sticky note asks for literature on detecting coordination without reposts.</p>
+  <aside class="notes">A buzzer label here means "two of three crude flags", not evidence of paid coordination. Treat it as a pointer for qualitative checks.</aside>
+</section>
+
+<section class="slide" id="s-5-1">
+  <p class="label">Part 2 · track 5 · step 5.1: narrative coding</p>
+  <h2>Without captions the caption cluster is gone, but text read from repeated images still names two clusters</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Embeds each post's text plus its media OCR and transcript with IndoBERT (mean of the last hidden layer). Image captions are left out.</li>
+        <li>KMeans splits them into 8 clusters (seed 42); each cluster is named by its 3 top TF-IDF terms, skipping Indonesian and English stopwords and the HTTPURL and @USER placeholders.</li>
+        <li>The classifier on a coded sample is not built: no coded sample exists yet.</li>
+      </ul>
+      <p class="code">Board: "Narrative coding: IndoBERT clusters, classifier on coded sample" · Code: <code>pipeline/layer2_label/track5_narrative/narrative_coding.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Cluster name (top terms)</th><th class="n">Posts</th><th class="n">Image or video</th><th class="n">Quotes</th></tr>
+          <tr><td>affan, dpr, kurniawan</td><td class="n">12,219</td><td class="n">50%</td><td class="n">17%</td></tr>
+          <tr><td>dpr, rakyat, gaji</td><td class="n">10,184</td><td class="n">21%</td><td class="n">24%</td></tr>
+          <tr><td>affan, rumah, kurniawan</td><td class="n">5,303</td><td class="n">17%</td><td class="n">12%</td></tr>
+          <tr><td>bubarkan, dpr, rakyat</td><td class="n">5,123</td><td class="n">22%</td><td class="n">13%</td></tr>
+          <tr><td>bubarkandpr, polisipembunuh, polisipembunuhrakyat</td><td class="n">4,880</td><td class="n">24%</td><td class="n">11%</td></tr>
+          <tr><td>bishis, propjer, detikcom</td><td class="n">4,640</td><td class="n">20%</td><td class="n">68%</td></tr>
+          <tr><td>dpr, 000, indonesia</td><td class="n">2,677</td><td class="n">89%</td><td class="n">14%</td></tr>
+          <tr><td>com, polri, kompas</td><td class="n">2,249</td><td class="n">100%</td><td class="n">99%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caveat">"com, polri, kompas" is 99% the one image quoted 2,211 times (step 0.7). "bishis, propjer, detikcom" takes its name from the OCR text of 366 of its posts; most of the rest are short quotes (median 47 characters). Two Affan Kurniawan clusters remain.</p>
+  <aside class="notes">With captions in, a 6,168-post cluster named "man, standing, dpr" was 95% image posts grouped by English caption language; it is gone. Names are the top TF-IDF terms, so text repeated across many copies of one image can name a whole cluster. Stopwords stay in what IndoBERT reads; they are removed only from the names. Affan Kurniawan is the ojol driver killed during the protests. The names are a first read: the board's coded sample or an LLM should name the narratives.</aside>
+</section>
+
+<section class="slide" id="s-6-1">
+  <p class="label">Part 2 · track 6 · step 6.1: traction and monetization</p>
+  <h2>59% of posts got no engagement while the top 1% took 82% of it; 41 carry shop or tip links</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Engagement is likes plus reposts plus replies; the traction score is engagement divided by reach.</li>
+        <li>Follower growth is the author's highest minus lowest follower count within the export.</li>
+        <li>Monetization flag: a link to a tipping or shop domain (Saweria, Trakteer, SociaBuzz, Lynk, Shopee, Tokopedia).</li>
+      </ul>
+      <p class="code">Board: "Engagement, reach, follower growth, monetized links" · Code: <code>pipeline/layer2_label/track6_traction/traction_signals.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>28,001</b><span>posts (59.2%) with no likes, reposts or replies</span></div>
+      <div class="read"><b>82%</b><span>of all engagement goes to the top 1% of posts</span></div>
+      <div class="read"><b>41</b><span>posts link to a tipping or shop domain</span></div>
+    </div>
+  </div>
+  <p class="caveat">The domain list is a first guess; how to find monetized links is an open question on the board.</p>
+  <aside class="notes">With 41 flagged posts, monetization cannot carry H2 yet. Paid X accounts and creator revenue sharing are not visible in the export.</aside>
+</section>
+
+<section class="slide" id="merge">
+  <p class="label">Part 2 · merge and analyze: merged dataset</p>
+  <h2>All six labels join the 47,275 posts in one table of 226 columns</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Joins the linked posts with the six label tables on post id, one row per post.</li>
+        <li>Labels: hoax, AI-generated, account, buzzer, narrative, and the traction and monetization columns.</li>
+        <li>Every later analysis reads this one table.</li>
+      </ul>
+      <p class="code">Board: "Merged dataset: posts, accounts, clusters, all labels" · Code: <code>pipeline/layer3_analyze/merge.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>47,275 × 226</b><span>rows and columns: every post once, no post lost</span></div>
+      <div class="read"><b>10.5 hours</b><span>of compute for the full run, 2 to 3 December 2026; 8.2 hours of it reading images</span></div>
+    </div>
+  </div>
+  <p class="caveat">Each join is checked one-to-one, so a duplicated label row stops the run instead of duplicating posts.</p>
+  <aside class="notes">From here on, the slides show what the research-question tables look like on the full run. They inherit every candidate label from the tracks.</aside>
+</section>
+
+<section class="slide" id="network">
+  <p class="label">Part 2 · merge and analyze: network analysis</p>
+  <h2>Without reply and quote edges, 15,636 of 15,866 author communities are single accounts</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Louvain communities on the author network of step 4.1 (seed 42).</li>
+        <li>Cascades: each post follows its parent links to the root inside the dataset; cascade size counts its posts.</li>
+      </ul>
+      <p class="code">Board: "Network analysis: communities, cascades, all labels" · Code: <code>pipeline/layer3_analyze/network_analysis.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>15,866</b><span>communities; 15,636 hold one account; the largest holds 814</span></div>
+      <div class="read"><b>870</b><span>cascades with 2 or more posts, holding 6,185 posts (13.1%)</span></div>
+      <div class="read"><b>2,233</b><span>posts in the largest cascade</span></div>
+    </div>
+  </div>
+  <p class="caveat">Rerun after the step 4.1 fix: communities built on mentions alone do not show who amplifies whom.</p>
+  <aside class="notes">Cascades use the parent links of step 0.8, which are correct; only the communities depend on the broken network.</aside>
+</section>
+
+<section class="slide" id="rq1a">
+  <p class="label">Part 2 · analysis · RQ1a: prevalence</p>
+  <h2>600 posts carry both the hoax and the AI-generated label; none is confirmed until people review them</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Counts posts per day, media type, hoax label and AI label.</li>
+        <li>The cross-tab of hoax label by AI label answers RQ1a once both labels are validated.</li>
+      </ul>
+      <p class="code">Board: "Cross-tab hoax × AI-generated; share by format; time series" · Code: <code>pipeline/layer3_analyze/analysis/rq1a_prevalence.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Posts</th><th class="n">AI-generated</th><th class="n">Authentic</th><th class="n">Uncertain</th></tr>
+          <tr><td>Hoax</td><td class="n">600</td><td class="n">9,120</td><td class="n">4,818</td></tr>
+          <tr><td>Manual review</td><td class="n">1,494</td><td class="n">19,414</td><td class="n">11,829</td></tr>
+        </table>
+      </div>
+      <div class="read"><b>383 · 209 · 8</b><span>text, image and video posts among the 600</span></div>
+    </div>
+  </div>
+  <p class="caveat">Both labels are unvalidated (steps 1.3 and 2.5): these are candidates for human coding, not prevalence.</p>
+  <aside class="notes">The 600 are a useful stratum for the coding sample, together with posts from the other cells so that misses can be measured too.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Part 2 · analysis · RQ1b: spreaders</p>
+  <h2>AI hoax candidates sit in 308 communities, but the cascade comparison cannot test H1 yet</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Per community: accounts, buzzer-labelled accounts, verified accounts, AI hoax candidates and other hoax candidates.</li>
+        <li>Compares the mean cascade size of AI hoax candidates with that of other hoax candidates (H1).</li>
+      </ul>
+      <p class="code">Board: "Network metrics, communities, coordination; compare AI vs non-AI hoax cascades" · Code: <code>pipeline/layer3_analyze/analysis/rq1b_spreaders.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read"><b>308</b><span>of 15,866 communities hold an AI hoax candidate; 99 hold a buzzer-labelled account</span></div>
+      <div class="read"><b>814</b><span>accounts in the largest community: 13 buzzer-labelled, 50 AI hoax and 802 other hoax candidates</span></div>
+      <div class="read warn"><b>Not a test of H1 yet</b><span>Mean cascade size, averaged over communities, is 1.1 posts for AI hoax candidates and 85.5 for other hoax candidates; one 2,233-post cascade drives it, on a network missing reply and quote edges.</span></div>
+    </div>
+  </div>
+  <aside class="notes">Three fixes come before this table means anything: the network bug (step 4.1), the cluster chaining (step 0.7) behind the buzzer score, and validated hoax and AI labels.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Part 2 · analysis · RQ1c: narratives</p>
+  <h2>In six of seven narratives, buzzer-labelled accounts are a larger share of AI hoax candidates' authors</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Per narrative cluster, splits posts into AI hoax candidates (hoax and AI-generated) and the rest.</li>
+        <li>Compares posts, authors, mean traction score, share of monetized posts and share of buzzer-labelled authors (H2).</li>
+      </ul>
+      <p class="code">Board: "Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts" · Code: <code>pipeline/layer3_analyze/analysis/rq1c_narratives.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output: buzzer-labelled share of authors</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Narrative cluster</th><th class="n">AI hoax posts</th><th class="n">AI hoax</th><th class="n">Other</th></tr>
+          <tr><td>affan, dpr, kurniawan</td><td class="n">255</td><td class="n">7.5%</td><td class="n">2.0%</td></tr>
+          <tr><td>dpr, 000, indonesia</td><td class="n">97</td><td class="n">13.6%</td><td class="n">5.1%</td></tr>
+          <tr><td>affan, rumah, kurniawan</td><td class="n">80</td><td class="n">9.2%</td><td class="n">2.3%</td></tr>
+          <tr><td>bubarkandpr, polisipembunuh, polisipembunuhrakyat</td><td class="n">61</td><td class="n">15.7%</td><td class="n">2.6%</td></tr>
+          <tr><td>bubarkan, dpr, rakyat</td><td class="n">57</td><td class="n">19.2%</td><td class="n">2.3%</td></tr>
+          <tr><td>dpr, rakyat, gaji</td><td class="n">49</td><td class="n">2.0%</td><td class="n">0.9%</td></tr>
+          <tr><td>bishis, propjer, detikcom</td><td class="n">1</td><td class="n">0%</td><td class="n">0.4%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caveat">Every input is a candidate label (hoax, AI, buzzer, narrative), and only 41 posts carry a monetization flag, so H2 cannot be tested yet. "com, polri, kompas" has no AI hoax candidate.</p>
+  <aside class="notes">The pattern is worth checking once labels are validated, but buzzer labels and AI hoax labels may share a cause: both pick up the same heavily copied images.</aside>
+</section>
+
+<section class="slide" id="publish">
+  <p class="label">Part 2 · ethics review, then publish</p>
+  <h2>Three anonymized tables are ready for ethics review; no post text, link or handle leaves the project</h2>
+  <div class="step-grid">
+    <div class="does">
+      <h3>What it does</h3>
+      <ul>
+        <li>Drops link and free-text columns: URLs, post text, documents, mentions.</li>
+        <li>Replaces handles, account ids and community ids with salted SHA-256 pseudonyms (16 hex characters).</li>
+        <li>The ethics review itself is done by people, before anything is published.</li>
+      </ul>
+      <p class="code">Board: "Ethics and anonymization review" · Code: <code>pipeline/layer4_publish/anonymize.py</code></p>
+    </div>
+    <div class="out">
+      <h3>Output</h3>
+      <div class="read">
+        <table class="mini">
+          <tr><th>Table</th><th class="n">Rows</th><th>One row per</th></tr>
+          <tr><td>rq1a_prevalence</td><td class="n">917</td><td>day × media type × hoax label × AI label</td></tr>
+          <tr><td>rq1b_spreaders</td><td class="n">15,866</td><td>community, id pseudonymized</td></tr>
+          <tr><td>rq1c_narratives</td><td class="n">15</td><td>narrative × AI hoax candidate</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caveat">Small cells, such as the 15,636 one-account communities, may still need suppression before publishing.</p>
+  <aside class="notes">The salt lives in .env, so pseudonyms are stable across runs but cannot be reversed without it.</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Proposal · RQ-to-pipeline mapping</p>
+  <h2>Proposal: five response-gap metrics would carry the RQ1 labels into RQ2's policy analysis</h2>
+  <div class="flow" style="height:392px" data-edges="t0.r q1a.l; t1.r q1a.l; t2.r q1a.l; t3.r q1b.l; t4.r q1b.l; t5.r q1b.l; t6.r q1c.l; t7.r q1c.l; q1a.r m1.l; q1a.r m2.l; q1a.r m3.l; q1b.r m4.l; q1c.r m5.l; m1.r q2a.l; m2.r q2a.l; m3.r q2a.l; m4.r q2a.l; m5.r q2a.l; q2a.r q2b.l; pd.r q2b.l; iv.r q2b.l; q2b.b rc.t">
+    <div class="lane" data-b="12 6 170 18">Pipeline</div>
+    <div class="lane" data-b="212 6 210 18">RQ1 sub-questions</div>
+    <div class="lane" data-b="452 6 210 18">Response gap metrics (new)</div>
+    <div class="lane" data-b="692 6 210 18">RQ2a and qualitative strand</div>
+    <div class="lane" data-b="932 6 200 18">RQ2b</div>
+    <div class="node src small" data-n="t0" data-b="12 30 170 34">Pre-processing: media type</div>
+    <div class="node src small" data-n="t1" data-b="12 74 170 34">Track 1: hoax label</div>
+    <div class="node src small" data-n="t2" data-b="12 118 170 34">Track 2: AI-generated label</div>
+    <div class="node src small" data-n="t3" data-b="12 162 170 34">Track 3: account label</div>
+    <div class="node src small" data-n="t4" data-b="12 206 170 34">Track 4: buzzer label</div>
+    <div class="node src small" data-n="t5" data-b="12 250 170 34">Network analysis</div>
+    <div class="node src small" data-n="t6" data-b="12 294 170 34">Track 5: narrative label</div>
+    <div class="node src small" data-n="t7" data-b="12 338 170 34">Track 6: traction and monetization</div>
+    <div class="node rq" data-n="q1a" data-b="212 48 210 86">RQ1a. How prevalent are AI-generated hoaxes, and in what formats?</div>
+    <div class="node rq" data-n="q1b" data-b="212 180 210 86">RQ1b. Who spreads them: buzzer networks or organic accounts?</div>
+    <div class="node rq small" data-n="q1c" data-b="212 290 210 86">RQ1c. What narratives do they carry, and do spreaders seek traction to monetize?</div>
+    <div class="node small" data-n="m1" data-b="452 30 210 44">Coverage: share of hoaxes debunked</div>
+    <div class="node small" data-n="m2" data-b="452 84 210 44">AI coverage: share of AI hoaxes debunked</div>
+    <div class="node small" data-n="m3" data-b="452 138 210 44">Speed: first post to first debunk</div>
+    <div class="node small" data-n="m4" data-b="452 201 210 44">Enforcement: hoax posts and buzzers still live</div>
+    <div class="node small" data-n="m5" data-b="452 311 210 44">Monetization: monetized accounts spreading hoaxes</div>
+    <div class="node rq" data-n="q2a" data-b="692 100 200 96">RQ2a. Where do policy and enforcement fall short of the observed patterns?</div>
+    <div class="node small" data-n="pd" data-b="692 240 200 64">Policy document coding: UU ITE, Komdigi procedures, platform rules</div>
+    <div class="node small" data-n="iv" data-b="692 322 200 52">Interviews: Komdigi, fact-checkers, platforms</div>
+    <div class="node rq" data-n="q2b" data-b="932 100 200 96">RQ2b. Why do these gaps exist?</div>
+    <div class="node io" data-n="rc" data-b="932 250 200 64">Policy recommendations</div>
+  </div>
+  <p class="caveat">Proposal only. The pipeline and research design are unchanged.</p>
+  <aside class="notes">The new piece is the middle column: five metrics that turn RQ1's labels into measurable gaps in the policy response. RQ2a asks where those gaps are; document coding and interviews then explain why (RQ2b).</aside>
+</section>
+
+<section class="slide">
+  <p class="label">Open questions</p>
+  <h2>Four open questions decide how tracks 2, 4, 5 and 6 can be measured</h2>
+  <div class="reads open" style="width:1152px;flex-wrap:wrap;gap:18px">
+    <div class="read" style="flex:0 0 567px"><b>Track 2 · replies</b><span>At a glance, replies share the chronology of events and opinions rather than claim a post is a deepfake. Could Grok replies be more reliable?</span><small>Full run: Grok wrote 2,017 of 16,673 replies (12.1%); replies gave only 98 posts an AI signal (step 2.4).</small></div>
+    <div class="read" style="flex:0 0 567px"><b>Track 4 · buzzers</b><span>We do not have reposts because of duplicates. How do we know activity is coordinated? Find literature to support it.</span><small>Full run: one image appears in 2,227 posts, 2,211 of them quotes by 2,199 accounts over four days (step 0.7).</small></div>
+    <div class="read" style="flex:0 0 567px"><b>Track 5 · narratives</b><span>Consider using an LLM to group narratives.</span><small>Full run: with captions left out the caption cluster is gone, but text read from repeated images still names two clusters (step 5.1).</small></div>
+    <div class="read" style="flex:0 0 567px"><b>Track 6 · traction and monetization</b><span>How do we figure out which links are monetized?</span><small>Full run: 41 posts link to a tipping or shop domain (step 6.1).</small></div>
+  </div>
+  <p class="caveat">From the sticky notes on the board. Figures are from the full run over 47,275 X posts.</p>
+  <aside class="notes">Close by asking for decisions on these four. The full run suggests replies rarely act as fact-checks and that big sharing bursts can be organic quoting, which the buzzer score's shared-content feature counts as coordination.</aside>
+</section>
+
+</div></div>
+<script>
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function sideAnchor(box, side) {
+    if (side === "t") return [box.x + box.w / 2, box.y];
+    if (side === "b") return [box.x + box.w / 2, box.y + box.h];
+    if (side === "l") return [box.x, box.y + box.h / 2];
+    return [box.x + box.w, box.y + box.h / 2];
+  }
+
+  // Orthogonal route between two box sides: straight when aligned, else one or two bends.
+  function route(p, pSide, q, qSide) {
+    const pFlat = pSide === "l" || pSide === "r";
+    const qFlat = qSide === "l" || qSide === "r";
+    if (pFlat && qFlat) {
+      if (Math.abs(p[1] - q[1]) < 1) return [p, q];
+      const midX = (p[0] + q[0]) / 2;
+      return [p, [midX, p[1]], [midX, q[1]], q];
+    }
+    if (!pFlat && !qFlat) {
+      if (Math.abs(p[0] - q[0]) < 1) return [p, q];
+      const midY = (p[1] + q[1]) / 2;
+      return [p, [p[0], midY], [q[0], midY], q];
+    }
+    return pFlat ? [p, [q[0], p[1]], q] : [p, [p[0], q[1]], q];
+  }
+
+  // Labels sit on the last segment, next to the box they lead into, so shared branch points stay visible.
+  function lastSegmentMiddle(points) {
+    const [a, b] = points.slice(-2);
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  }
+
+  function drawFlow(flow, index) {
+    const boxes = {};
+    flow.querySelectorAll("[data-b]").forEach((element) => {
+      const [x, y, w, h] = element.dataset.b.split(" ").map(Number);
+      Object.assign(element.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      if (element.dataset.n) boxes[element.dataset.n] = { x, y, w, h };
+    });
+    const svg = document.createElementNS(SVG_NS, "svg");
+    const markerId = "arrow-" + index;
+    svg.innerHTML = '<defs><marker id="' + markerId + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+      '<path d="M0,0 L10,5 L0,10 z" style="fill:#d1d5db;stroke:none"/></marker></defs>';
+    flow.prepend(svg);
+    flow.dataset.edges.split(";").map((spec) => spec.trim()).filter(Boolean).forEach((spec) => {
+      const match = spec.match(/^(\S+)\.([tblr])\s+(\S+)\.([tblr])\s*(.*)$$/);
+      if (!match) throw new Error("bad edge: " + spec);
+      const [, from, fromSide, to, toSide, label] = match;
+      if (!boxes[from] || !boxes[to]) throw new Error("edge to unknown box: " + spec);
+      const points = route(sideAnchor(boxes[from], fromSide), fromSide, sideAnchor(boxes[to], toSide), toSide);
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", "M" + points.map((point) => point.join(",")).join(" L"));
+      path.setAttribute("marker-end", "url(#" + markerId + ")");
+      svg.appendChild(path);
+      if (label) {
+        const [x, y] = lastSegmentMiddle(points);
+        const tag = document.createElement("div");
+        tag.className = "edge-label";
+        tag.textContent = label;
+        Object.assign(tag.style, { left: x + "px", top: y + "px" });
+        flow.appendChild(tag);
+      }
+    });
+  }
+
+  document.querySelectorAll(".flow").forEach(drawFlow);
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".slide")];
+  slides.forEach((slide, i) => {
+    const counter = document.createElement("div");
+    counter.className = "counter";
+    counter.textContent = (i + 1) + " / " + slides.length;
+    slide.appendChild(counter);
+  });
+  const clamp = (n) => Math.max(0, Math.min(slides.length - 1, n));
+  let current = clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  function show(n) {
+    current = clamp(n);
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    history.replaceState(null, "", "#" + (current + 1));
+  }
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    deck.style.transform = "scale(" + scale + ")";
+  }
+  // Jumps (a clicked box, the slide menu, a typed number) remember the slide they left; B goes back.
+  const visited = [];
+  function jump(n) {
+    if (clamp(n) === current) return;
+    visited.push(current);
+    show(n);
+  }
+  function slideIndex(id) {
+    const index = slides.indexOf(document.getElementById(id));
+    if (index < 0) throw new Error("data-goto names no slide: " + id);
+    return index;
+  }
+  document.querySelectorAll("[data-goto]").forEach((element) => slideIndex(element.dataset.goto));
+
+  // Slide menu: number, label and title of every slide. M or a click on the page counter opens it.
+  const menu = document.createElement("nav");
+  menu.className = "menu";
+  menu.innerHTML = '<p class="menu-help">Click a slide · ← → next and previous · type a number, then Enter · ' +
+    'B back after a jump · M menu · N notes · Esc close</p><ol></ol>';
+  slides.forEach((slide, i) => {
+    const item = document.createElement("li");
+    item.innerHTML = '<span class="menu-n"></span><span class="menu-label"></span><span class="menu-title"></span>';
+    const label = slide.querySelector(".label");
+    item.children[0].textContent = i + 1;
+    item.children[1].textContent = label ? label.textContent : "Cover";
+    item.children[2].textContent = slide.querySelector("h1, h2").textContent;
+    item.addEventListener("click", () => { closeMenu(); jump(i); });
+    menu.querySelector("ol").appendChild(item);
+  });
+  menu.addEventListener("click", (event) => { if (event.target === menu) closeMenu(); });
+  document.body.appendChild(menu);
+  const menuOpen = () => document.body.classList.contains("show-menu");
+  function openMenu() {
+    menu.querySelectorAll("li").forEach((item, i) => item.classList.toggle("current", i === current));
+    document.body.classList.add("show-menu");
+    menu.querySelector("li.current").scrollIntoView({ block: "center" });
+  }
+  function closeMenu() {
+    document.body.classList.remove("show-menu");
+  }
+
+  // Typed slide number, shown at the bottom until Enter or Esc.
+  const typed = document.createElement("div");
+  typed.className = "typed";
+  document.body.appendChild(typed);
+  let digits = "";
+  function setDigits(value) {
+    digits = value;
+    typed.textContent = digits ? "Go to slide " + digits : "";
+  }
+
+  addEventListener("keydown", (event) => {
+    if (/^[0-9]$$/.test(event.key)) setDigits(digits + event.key);
+    else if (event.key === "Enter" && digits) {
+      const n = parseInt(digits, 10) - 1;
+      setDigits("");
+      closeMenu();
+      jump(n);
+    } else if (event.key === "Escape") {
+      setDigits("");
+      closeMenu();
+    } else if (event.key === "m" || event.key === "M") menuOpen() ? closeMenu() : openMenu();
+    else if (menuOpen()) return;
+    else if (["ArrowRight", "PageDown", " "].includes(event.key)) show(current + 1);
+    else if (["ArrowLeft", "PageUp"].includes(event.key)) show(current - 1);
+    else if (event.key === "Home") show(0);
+    else if (event.key === "End") show(slides.length - 1);
+    else if (event.key === "b" || event.key === "B") { if (visited.length) show(visited.pop()); }
+    else if (event.key === "n" || event.key === "N") document.body.classList.toggle("show-notes");
+    else return;
+    event.preventDefault();
+  });
+  deck.addEventListener("click", (event) => {
+    const box = event.target.closest("[data-goto]");
+    if (box) jump(slideIndex(box.dataset.goto));
+    else if (event.target.closest(".counter")) openMenu();
+    else show(current + (event.clientX > innerWidth / 2 ? 1 : -1));
+  });
+  addEventListener("resize", fit);
+  fit();
+  show(current);
+})();
+</script>
+</body>
+</html>

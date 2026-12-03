@@ -6,5 +6,6 @@ tmp/
 .env
 # marimo session and cache files hold derived copies of private post data.
 __marimo__/
-# Built decks embed the Canva background from the fellowship PDF; rebuild with build_deck.py.
+# Built decks embed the Canva background from the fellowship PDF; rebuild with build_deck.py or build_pipeline_walktrough.py.
 presentations/*/deck.html
+presentations/pipeline-walktrough.html
