@@ -1,25 +1,19 @@
-"""Box (RQ1c, H2): Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts.
+"""Box (RQ1c): Narrative distribution; compare the narratives of AI hoax candidates with other hoaxes, over time.
 
-Output: narrative typology and evidence on traction-seeking, one row per narrative_theme x ai_hoax
-(hoax and ai_generated). Columns: narrative_theme, ai_hoax, posts, authors, traction_score (mean),
-monetization_share (share of posts with monetization_flag), buzzer_author_share (share of authors labelled buzzer).
+Output: narrative typology, one row per week x narrative_theme x hoax_group (see layer3_analyze.hoax_group).
+Columns: week (Monday of the UTC week), narrative_theme, hoax_group, posts, authors.
+Traction and monetization are RQ1b (H2), in rq1b_monetization.
 """
 
 import pandas as pd
 
+from pipeline.layer3_analyze.hoax_group import hoax_group
+
+KEYS = ["week", "narrative_theme", "hoax_group"]
+
 
 def run(merged: pd.DataFrame) -> pd.DataFrame:
-    posts = merged.assign(
-        ai_hoax=(merged["hoax_label"] == "hoax") & (merged["ai_label"] == "ai_generated"),
-        buzzer_author=merged["author"].where(merged["buzzer_label"] == "buzzer"),
-        monetization_flag=merged["monetization_flag"].astype(bool),
-    )
-    narratives = posts.groupby(["narrative_theme", "ai_hoax"]).agg(
-        posts=("post_id", "size"),
-        authors=("author", "nunique"),
-        traction_score=("traction_score", "mean"),
-        monetization_share=("monetization_flag", "mean"),
-        buzzer_authors=("buzzer_author", "nunique"),
-    )
-    narratives["buzzer_author_share"] = narratives.pop("buzzer_authors") / narratives["authors"]
-    return narratives.reset_index().sort_values(["narrative_theme", "ai_hoax"], ignore_index=True)
+    utc = merged["created_at"].dt.tz_convert("UTC").dt.tz_localize(None)
+    posts = merged.assign(week=utc.dt.to_period("W-SUN").dt.start_time.dt.date, hoax_group=hoax_group(merged))
+    table = posts.groupby(KEYS).agg(posts=("post_id", "size"), authors=("author", "nunique"))
+    return table.reset_index().sort_values(KEYS, ignore_index=True)

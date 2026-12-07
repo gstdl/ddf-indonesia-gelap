@@ -13,8 +13,8 @@ Output, one row per item, newest first:
     source_url    the item's page on www.komdigi.go.id, built from its slug
     published_at  publication time (Asia/Jakarta, as the API returns it)
     komdigi_id    Komdigi content id
-There is deliberately no textual_rating column: the category holds only hoax clarifications, so
-claimed_false counts every Komdigi claim as false (title labels carry typos such as "DISNFORMASI").
+There is no textual_rating column: the category holds only hoax clarifications (title labels carry typos such as
+"DISNFORMASI"). Like every fact-check source, each item counts as a known hoax.
 """
 
 import html

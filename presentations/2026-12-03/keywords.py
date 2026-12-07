@@ -142,7 +142,7 @@ def main() -> None:
     left.set_title("Before ChatGPT", color=BEFORE_COLOR, fontsize=13, loc="left")
     right.set_title("After ChatGPT", color=AFTER_COLOR, fontsize=13, loc="left")
     fig.text(0.01, 0.01,
-             f"Komdigi hoax archive, false-rated claims; before = Jan 2019–Nov 2022 (n={n_before}), "
+             f"Komdigi hoax archive, debunked claims; before = Jan 2019–Nov 2022 (n={n_before}), "
              f"after = Dec 2022–{last_month} (n={n_after}).\nShows Komdigi's coverage, not hoax prevalence. "
              f"Claim-title words, once per fact-check, ≥{MIN_CHECKS} fact-checks.\n"
              f"Log-odds z with Dirichlet prior. Labels: % of that period's fact-checks with the word vs the other period.",

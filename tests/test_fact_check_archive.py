@@ -74,7 +74,7 @@ def test_media_form_first_form_in_order_wins():
     ]
 
 
-def test_load_archive_keeps_false_rated_rows(tmp_path):
+def test_load_archive_keeps_every_fact_check(tmp_path):
     def jakarta(day):
         return pd.Timestamp(day, tz="Asia/Jakarta")
 
@@ -125,21 +125,25 @@ def test_load_archive_keeps_false_rated_rows(tmp_path):
     archive = load_archive(tmp_path)
 
     assert archive.columns.tolist() == ARCHIVE_COLUMNS
-    assert archive["source_url"].tolist() == ["k/a", "t/c", "k/b", "a/g", "t/f"]
-    assert archive["source"].tolist() == ["Komdigi", "TurnBackHoax", "Komdigi", "AFP Periksa Fakta", "TurnBackHoax"]
-    assert archive["year"].tolist() == [2023, 2024, 2024, 2024, 2025]
-    # One AFP row per review URL: its false-rated claims sorted and joined; the "Benar" claim G3 is dropped.
-    assert archive["claim_text"].tolist()[3] == "G1\nG2"
-    assert archive["published_at"].tolist()[3] == pd.Timestamp("2024-03-04 03:00", tz="Asia/Jakarta")
+    # Every Komdigi and TurnBackHoax row and every AFP review, whatever its verdict label; Tirto and TBH rows
+    # of the Google table are not AFP and stay out.
+    assert archive["source_url"].tolist() == ["k/a", "t/d", "t/e", "t/c", "k/b", "a/g", "a/h", "t/f"]
+    assert archive["year"].tolist() == [2023, 2024, 2024, 2024, 2024, 2024, 2024, 2025]
+    # One AFP row per review URL: its claims sorted and joined.
+    assert archive["claim_text"].tolist()[5] == "G1\nG2\nG3"
+    assert archive["published_at"].tolist()[5] == pd.Timestamp("2024-03-04 03:00", tz="Asia/Jakarta")
     assert archive["text"].tolist() == [
         "[HOAKS] A\ntidak benar",
+        "[PARODI] D\n",
+        "E\n",
         "[SALAH] C\nVideo editan.",
         "[HOAKS] B\nhasil rekayasa AI",
-        "Video buatan AI\nG1\nG2",
+        "Video buatan AI\nG1\nG2\nG3",
+        "Foto lama\nG4",
         "[PENIPUAN] F\nkonten buatan AI",
     ]
     assert str(archive["published_at"].dt.tz) == "Asia/Jakarta"
-    assert mentions_ai(archive["text"]).tolist() == [False, False, True, True, True]
+    assert mentions_ai(archive["text"]).tolist() == [False, False, False, False, True, True, False, True]
 
 
 def test_load_archive_rejects_afp_row_without_review_date(tmp_path):

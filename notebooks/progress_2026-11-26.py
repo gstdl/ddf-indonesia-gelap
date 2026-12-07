@@ -22,10 +22,10 @@ def _():
     import marimo as mo
     import pandas as pd
 
-    from pipeline.spreadsheet import spreadsheet_csv
+    from pipeline.spreadsheet import read_coding_xlsx, spreadsheet_xlsx
 
     data = Path(__file__).resolve().parent.parent / "data"
-    return alt, data, mo, pd, spreadsheet_csv
+    return alt, data, mo, pd, read_coding_xlsx, spreadsheet_xlsx
 
 
 @app.cell(hide_code=True)
@@ -483,11 +483,41 @@ def _(mo):
     posts, never in bulk. OpenAI's verifier is not used: posts from 2025 predate
     its watermark, and none of the downloaded media carries C2PA metadata.
     """)
-    return coding_fields, coding_values
+    kappa_target = 0.7  # Cohen's κ every fixed-code column must reach before the guide is frozen
+    coding_instructions = [
+        ("Before you start", [
+            "Each reviewer codes their own copy alone, saved for example as …-reviewer-a.xlsx and …-reviewer-b.xlsx. "
+            "Do not discuss any post until both copies are finished: the agreement check needs independent codes.",
+            "Read the Guide sheet first. It holds each coding column's codes and rule.",
+            "On the Coding sheet, fill in only the coding columns, in_scope to notes. Do not change sample_id or the "
+            "post columns, delete rows, or rename the Coding sheet.",
+            "Save as .xlsx. In Google Sheets, use File > Download > Microsoft Excel (.xlsx).",
+        ]),
+        ("For each post", [
+            "Open the link in Url to see the post's photo or video and its thread. If the post is gone, code from "
+            "Full Text, write \"media unavailable\" in notes, and prefer unclear or insufficient evidence.",
+            "Work left to right, following the Guide. Read the text inside photos too: the claim is often there.",
+            "For fact_check_result, search cekfakta.com, turnbackhoax.id and Komdigi's hoax reports "
+            "(komdigi.go.id, Berita Hoaks) for the claim.",
+            "Without documented evidence, ai_provenance is unknown; expect most posts to be unknown. Run the SynthID "
+            "Detector (synthid.com) only on media you already suspect: each check uploads the file to Google, and "
+            "the quota is about 10 checks a day.",
+            "Fill every drop-down column in every row, using not applicable where the Guide says so: the agreement "
+            "check rejects blank codes. Free-text columns may stay blank where the Guide allows.",
+        ]),
+        ("When both copies are finished", [
+            "Upload both files in notebooks/progress_2026-11-26.py, under Reviewer A's and Reviewer B's coded batch. "
+            "It reports agreement and Cohen's κ for each drop-down column and lists every cell where you differ.",
+            "Resolve each disagreement together. Where a rule was unclear, rewrite it in the guide.",
+            f"If every column reaches κ ≥ {kappa_target}, freeze the guide and code the remaining posts. Otherwise "
+            "revise the weak rules and code a new calibration batch.",
+        ]),
+    ]
+    return coding_fields, coding_guide, coding_instructions, coding_values, kappa_target
 
 
 @app.cell(hide_code=True)
-def _(coding_fields, mo, pd, spreadsheet_csv, x_rows):
+def _(coding_fields, coding_guide, coding_instructions, mo, pd, spreadsheet_xlsx, x_rows):
     from random import Random
 
     sampling_seed = 20250825
@@ -555,19 +585,19 @@ def _(coding_fields, mo, pd, spreadsheet_csv, x_rows):
         export count divided by its sample count. Set a precision target before
         expanding the sample or reporting prevalence.
         """),
-        mo.download(lambda: spreadsheet_csv(review_sample), filename="dpr-review-sample.csv",
+        mo.download(lambda: spreadsheet_xlsx(review_sample, coding_guide, coding_instructions),
+                    filename="dpr-review-sample.xlsx",
                     label="Download private review sample"),
     ])
     return review_sample, strata
 
 
 @app.cell(hide_code=True)
-def _(coding_values, mo, review_sample, spreadsheet_csv):
+def _(coding_guide, coding_instructions, coding_values, kappa_target, mo, review_sample, spreadsheet_xlsx):
     calibration_seed = 20250828
     calibration_per_stratum = 4
     overlap_seed = 20250831
     overlap_share = 0.2
-    kappa_target = 0.7
     calibration_batch = (
         review_sample.groupby(["month", "export_format"], sort=True)
         .sample(n=calibration_per_stratum, random_state=calibration_seed)
@@ -601,29 +631,27 @@ def _(coding_values, mo, review_sample, spreadsheet_csv):
         Run the same check on it. If a column falls below the target there, revise
         its rule and recode that column for every post coded so far.
         """),
-        mo.download(lambda: spreadsheet_csv(calibration_batch), filename="dpr-calibration-batch.csv",
-                    label="Download private calibration batch"),
-        mo.download(lambda: spreadsheet_csv(overlap_batch), filename="dpr-overlap-batch.csv",
-                    label="Download private overlap batch"),
+        mo.download(lambda: spreadsheet_xlsx(calibration_batch, coding_guide, coding_instructions),
+                    filename="dpr-calibration-batch.xlsx", label="Download private calibration batch"),
+        mo.download(lambda: spreadsheet_xlsx(overlap_batch, coding_guide, coding_instructions),
+                    filename="dpr-overlap-batch.xlsx", label="Download private overlap batch"),
     ])
-    return calibration_batch, kappa_target, overlap_batch
+    return calibration_batch, overlap_batch
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    coded_a = mo.ui.file(filetypes=[".csv"], label="Reviewer A's coded batch")
-    coded_b = mo.ui.file(filetypes=[".csv"], label="Reviewer B's coded batch")
+    coded_a = mo.ui.file(filetypes=[".xlsx"], label="Reviewer A's coded batch")
+    coded_b = mo.ui.file(filetypes=[".xlsx"], label="Reviewer B's coded batch")
     mo.vstack([coded_a, coded_b])
     return coded_a, coded_b
 
 
 @app.cell(hide_code=True)
-def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, overlap_batch, pd):
-    from io import BytesIO
-
+def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, overlap_batch, read_coding_xlsx):
     from pipeline.agreement import cohen_kappa
 
-    mo.stop(not (coded_a.value and coded_b.value), mo.md("Upload both reviewers' coded CSVs to compute agreement."))
+    mo.stop(not (coded_a.value and coded_b.value), mo.md("Upload both reviewers' coded workbooks to compute agreement."))
     batch_ids = {
         "calibration": set(calibration_batch["sample_id"].astype(str)),
         "overlap": set(overlap_batch["sample_id"].astype(str)),
@@ -632,7 +660,7 @@ def _(calibration_batch, coded_a, coded_b, coding_values, kappa_target, mo, over
 
     def read_codes(upload):
         name = upload.name()
-        rows = pd.read_csv(BytesIO(upload.contents()), dtype=str, keep_default_na=False)
+        rows = read_coding_xlsx(upload.contents())
         missing = sorted({"sample_id", *coding_values} - set(rows.columns))
         mo.stop(bool(missing), mo.md(f"`{name}` is missing columns: {', '.join(missing)}"))
         rows = rows.set_index("sample_id")

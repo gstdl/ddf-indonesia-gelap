@@ -15,7 +15,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from pipeline.fact_check_archive import GOOGLE_FACT_CHECK_PATH, load_archive, media_form, mentions_ai  # noqa: E402
-from pipeline.layer2_label.track1_hoax.claimed_false import is_false_rating  # noqa: E402
 
 DATA = Path("data")
 OUT = Path(__file__).parent
@@ -117,13 +116,13 @@ def dpr_wave_ai(archive: pd.DataFrame) -> None:
     start, end = pd.Timestamp("2025-08-01", tz=TZ), pd.Timestamp("2025-11-01", tz=TZ)
     w = archive[(archive["published_at"] >= start) & (archive["published_at"] < end)]
     w = w.assign(ai=mentions_ai(w["text"]))
-    print("[04] false-rated fact-checks 1 Aug-31 Oct 2025 (Jakarta):")
+    print("[04] fact-checks 1 Aug-31 Oct 2025 (Jakarta):")
     print(w.groupby("source")["ai"].agg(items="size", flagged="sum").to_string())
     print(f"[04] total {len(w)} items, {int(w['ai'].sum())} flagged")
     for row in w[w["ai"]].itertuples():
         print(f"  {row.source} {row.published_at:%Y-%m-%d}: {row.title}")
     g = pd.read_parquet(DATA / GOOGLE_FACT_CHECK_PATH)
-    t = g[g["publisher_site"].eq("tirto.id") & g["textual_rating"].map(is_false_rating)]
+    t = g[g["publisher_site"].eq("tirto.id")]
     claim_day = t["claim_date"].dt.tz_convert(TZ)
     t = t[(claim_day >= start) & (claim_day < end)]
     if t[["review_title", "claim_text"]].isna().any().any():

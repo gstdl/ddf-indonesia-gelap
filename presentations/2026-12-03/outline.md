@@ -19,7 +19,7 @@ uv run python presentations/2026-12-03/build_deck.py                            
 (not during or after a sample run). Slides 3–5 come from the full-export run's tables, kept in
 `data/full_export/` (the 25% sample run's tables, in `data/sample_25pct/`, give the same shares).
 
-Before vs after: Komdigi's false-rated claims, before = Jan 2019–Nov 2022 (10,393), after = Dec 2022–Nov 2026
+Before vs after: Komdigi's debunked claims, before = Jan 2019–Nov 2022 (10,393), after = Dec 2022–Nov 2026
 (6,774). The split marks ChatGPT's release on 30 Nov 2022; it is not a cause. Komdigi is the PDF's named data
 source and the one archive that covers both periods.
 
@@ -114,13 +114,13 @@ somewhat under-counted. The shifts follow elections and changes in office, not A
 
 Chart: `05_archive_forms.png`
 
-- 2023–2026, Komdigi, TurnBackHoax and AFP pooled: video 2,162, photo 569, screenshot 75, audio 11.
+- 2023–2026, Komdigi, TurnBackHoax and AFP pooled: video 2,166, photo 572, screenshot 76, audio 11.
 
-Caveat: 13,452 of 16,269 titles name no form, so these are lower bounds.
+Caveat: 13,523 of 16,348 titles name no form, so these are lower bounds.
 
-## 10. About 1 in 18 fact-checks during the DPR wave concerned AI-made content, including deepfakes of protest figures
+## 10. About 1 in 19 fact-checks during the DPR wave concerned AI-made content, including deepfakes of protest figures
 
-- 1 Aug–31 Oct 2025: 49 of 899 false-rated fact-checks (Komdigi 38 of 431, AFP 8 of 35, TurnBackHoax 3 of 433); Tirto adds 2 of 110.
+- 1 Aug–31 Oct 2025: 49 of 911 fact-checks (Komdigi 38 of 431, AFP 8 of 35, TurnBackHoax 3 of 445); Tirto adds 2 of 117.
 - Examples: Ahmad Sahroni "arrest" video, DPR member "meeting students" video, TNI officer rejecting allowances (Komdigi); AI-made student demonstration video and Sri Mulyani "beban negara" (AFP).
 
 Caveat: an AI agent read every Komdigi and TurnBackHoax match; people have not yet checked them.

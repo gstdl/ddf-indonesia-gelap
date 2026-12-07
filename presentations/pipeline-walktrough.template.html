@@ -151,21 +151,21 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" data-tab="Research design">
   <p class="label">Research design</p>
-  <h2>Two research questions split into five sub-questions; three of them test a hypothesis</h2>
+  <h2>Two research questions split into five sub-questions; RQ1b and RQ2a carry the three hypotheses</h2>
   <div class="card" style="width:1152px">
-    <table>
+    <table style="font-size:13.5px">
       <tr><th style="width:21%">Sub-question</th><th style="width:20%">Hypothesis</th><th style="width:20%">Measures</th><th style="width:22%">Analysis</th><th>Output</th></tr>
       <tr><td class="group" colspan="5">RQ1. To what extent were AI-generated hoaxes present in the #IndonesiaGelap discourse on X, and how did they spread?</td></tr>
       <tr><td>RQ1a. How prevalent are AI-generated hoaxes, and in what formats?</td><td>Descriptive: no hypothesis</td><td>Hoax label, AI-generated label, media type, timestamp (tracks 1, 2)</td><td>Cross-tab hoax × AI-generated; share by format; time series</td><td>Distribution of AI-generated hoaxes</td></tr>
-      <tr><td>RQ1b. Who spreads them: buzzer networks or organic accounts?</td><td>H1. AI-generated hoaxes are amplified by coordinated buzzer networks</td><td>Buzzer label, account label, interaction network (tracks 3, 4)</td><td>Network metrics, communities, coordination; compare AI vs non-AI hoax cascades</td><td>Map of spreaders and buzzer communities</td></tr>
-      <tr><td>RQ1c. What narratives do they carry, and do spreaders seek traction to monetize?</td><td>H2. Spreaders seek traction to monetize: engagement, monetized links, paid accounts</td><td>Narrative label, traction and monetization signals (tracks 5, 6)</td><td>Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts</td><td>Narrative typology and evidence on traction-seeking</td></tr>
+      <tr><td>RQ1b. Who spreads them, buzzer networks or organic accounts, and do they seek traction to monetize?</td><td>H1. Coordinated buzzer networks amplify AI-generated hoaxes<br>H2. Spreaders seek traction to monetize</td><td>Buzzer and account labels, interaction network, traction and monetization signals (tracks 3, 4, 6)</td><td>Network metrics, communities, coordination; traction and monetization of AI vs non-AI hoax spreaders</td><td>Map of spreaders; evidence on traction-seeking</td></tr>
+      <tr><td>RQ1c. What narratives do AI-generated hoaxes carry?</td><td>Descriptive: no hypothesis</td><td>Narrative label (track 5)</td><td>Narrative distribution; compare AI vs non-AI hoax narratives over time</td><td>Narrative typology</td></tr>
       <tr><td class="group" colspan="5">RQ2. How well do Indonesia's current policy responses to hoaxes address the AI-generated hoax patterns found in RQ1, and what explains the gaps?</td></tr>
       <tr><td>RQ2a. Where do policy and enforcement fall short of the observed patterns?</td><td>H3. Debunking covers AI-generated hoaxes less, and later, than other hoaxes</td><td>Response gap metrics: coverage, AI coverage, speed, enforcement, monetization</td><td>Compare gap metrics for AI vs non-AI hoaxes; map gaps to policy provisions</td><td>Measured response gaps</td></tr>
       <tr><td>RQ2b. Why do these gaps exist?</td><td>Exploratory: no hypothesis</td><td>Policy documents (UU ITE, Komdigi, platform rules); interviews</td><td>Thematic coding of documents and interviews against the measured gaps</td><td>Explanations of gaps</td></tr>
     </table>
   </div>
   <p class="caveat">Problem: AI-generated hoaxes around #IndonesiaGelap. Scale, spreaders, motives and policy response are unclear.</p>
-  <aside class="notes">Read across one row at a time: question, then hypothesis, then the labels it needs, then the analysis and output. RQ1a and RQ2b are descriptive or exploratory; H1 to H3 are the testable claims. The full RQ1 and RQ2 wording comes from the board's RQ-to-pipeline proposal.</aside>
+  <aside class="notes">Read across one row at a time: question, then hypothesis, then the labels it needs, then the analysis and output. RQ1a, RQ1c and RQ2b are descriptive or exploratory; H1 to H3 are the testable claims. Changed from the board: monetization (H2) moved from RQ1c to RQ1b, so RQ1a covers what and how much, RQ1b who and why, RQ1c what about. The board still shows the old split. The full RQ1 and RQ2 wording comes from the board's RQ-to-pipeline proposal.</aside>
 </section>
 
 <section class="slide">
@@ -173,8 +173,8 @@ table.mini { font-size: 14px; color: #e5e7eb; }
   <h2>All five outputs meet in one joint display, which yields the meta-inferences and policy recommendations</h2>
   <div class="flow" style="height:272px" data-edges="o1.r in.l; o2.r in.l; o3.r in.l; o4.r in.l; o5.r in.l; in.r mi.l">
     <div class="node io small" data-n="o1" data-b="24 20 330 40">RQ1a: distribution of AI-generated hoaxes</div>
-    <div class="node io small" data-n="o2" data-b="24 68 330 40">RQ1b: map of spreaders and buzzer communities</div>
-    <div class="node io small" data-n="o3" data-b="24 116 330 40">RQ1c: narrative typology, traction-seeking</div>
+    <div class="node io small" data-n="o2" data-b="24 68 330 40">RQ1b: spreaders, buzzer communities, traction-seeking</div>
+    <div class="node io small" data-n="o3" data-b="24 116 330 40">RQ1c: narrative typology</div>
     <div class="node io small" data-n="o4" data-b="24 164 330 40">RQ2a: measured response gaps</div>
     <div class="node io small" data-n="o5" data-b="24 212 330 40">RQ2b: explanations of gaps</div>
     <div class="node" data-n="in" data-b="440 91 320 90">Integration: joint display of quantitative and qualitative evidence per gap</div>
@@ -429,7 +429,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="track1" data-tab="Track 1: hoax">
   <p class="label">Part 1 · track 1: hoax label</p>
-  <h2>Track 1 labels a post a hoax when a fact-checker rated its claim false or it resembles a known hoax</h2>
+  <h2>Track 1 labels a post a hoax when it matches, or resembles, a claim any fact-checker recorded</h2>
   <div class="flow" style="height:330px" data-edges="in.r km.l; in.r cf.l; in.r gf.l; km.r d1.l; cf.r d1.l; gf.r d1.l; d1.t hx.l Yes; d1.r d2.l No; d2.t hx.b Yes; d2.b mr.t No; hx.r fn.l; mr.r fn.l">
     <div class="node io" data-n="in" data-b="16 134 170 72">Linked posts from pre-processing</div>
     <div class="node src" data-n="km" data-goto="s-1-1" data-b="236 50 180 52">Komdigi</div>
@@ -447,13 +447,13 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-1-1">
   <p class="label">Part 1 · track 1 · step 1.1: fact-check sources</p>
-  <h2>Three archives supply 33,883 false-rated claims to match posts against; CekFakta is unreachable</h2>
+  <h2>Three archives supply 34,916 known hoaxes to match posts against; CekFakta is unreachable</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
       <ul>
         <li>Komdigi: every item in its "Klarifikasi Hoaks" category, read from the site's JSON API.</li>
-        <li>TurnBackHoax (Mafindo, not on the board): every article; the title label such as "[SALAH]" is the rating.</li>
+        <li>TurnBackHoax (Mafindo, not on the board): every article, read from the site's JSON API.</li>
         <li>Google Fact Check: 50 queries built from the posts (word pairs most distinctive of August 2025, such as "bubarkan dpr"), plus the full AFP and Tirto archives.</li>
         <li>CekFakta: not built, because cekfakta.com times out from this machine.</li>
       </ul>
@@ -463,35 +463,35 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <h3>Output</h3>
       <div class="read">
         <table class="mini">
-          <tr><th>Source</th><th class="n">Items</th><th class="n">Rated false</th></tr>
-          <tr><td>Komdigi, Dec 2018 to Nov 2026</td><td class="n">17,180</td><td class="n">all</td></tr>
-          <tr><td>TurnBackHoax, 2013 to 2026</td><td class="n">15,768</td><td class="n">14,803</td></tr>
-          <tr><td>Google Fact Check (AFP, Tirto, others)</td><td class="n">2,045</td><td class="n">1,975</td></tr>
+          <tr><th>Source</th><th class="n">Fact-checks</th></tr>
+          <tr><td>Komdigi, Dec 2018 to Nov 2026</td><td class="n">17,180</td></tr>
+          <tr><td>TurnBackHoax, 2013 to 2026</td><td class="n">15,768</td></tr>
+          <tr><td>Google Fact Check (AFP, Tirto, others)</td><td class="n">2,045</td></tr>
         </table>
       </div>
-      <div class="read"><b>33,883</b><span>distinct false-rated claims after removing duplicates</span></div>
+      <div class="read"><b>34,916</b><span>distinct claims after removing duplicates</span></div>
     </div>
   </div>
-  <p class="caveat">Rated false: the fact-checker's label contains a false-type term (salah, hoaks, disinformasi, penipuan, menyesatkan, editan, false, misleading, altered and similar); benar, satire, missing context, unproven and clarification do not count. Komdigi has no label but publishes only hoaxes, so all of it counts.</p>
-  <aside class="notes">TurnBackHoax: SALAH 12,522 and PENIPUAN (scam) 1,498 make up most of the 14,803; left out are 327 untitled articles, KLARIFIKASI 253, BENAR 183, BELUM TERBUKTI 42 and similar. Google: Salah, "False dan misleading" and Sesat dominate; Missing Context (57) is left out. Counting scams as false is a choice to discuss: they are false claims, but not always political hoaxes. Google: 178 reviews came from the derived queries, 1,867 from the AFP and Tirto listings.</aside>
+  <p class="caveat">A claim recorded by any fact-checker counts as a known hoax.</p>
+  <aside class="notes">Fact-checks show what was debunked, not what circulated on X. Google: 178 reviews came from the derived queries, 1,867 from the AFP and Tirto listings.</aside>
 </section>
 
 <section class="slide" id="s-1-2">
   <p class="label">Part 1 · track 1 · step 1.2: claimed false</p>
-  <h2>Only 303 posts (0.6%) clear the strict 0.85 match, and the top match is a false positive</h2>
+  <h2>Only 304 posts (0.6%) clear the strict 0.85 match, and the top match is a false positive</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
       <ul>
-        <li>Keeps claims rated false: false, misleading, fabricated, scam, slander and similar labels. Satire and missing context do not count.</li>
-        <li>Embeds posts and claims with the multilingual sentence model of step 0.7.</li>
-        <li>A post is "claimed false" when its closest claim reaches cosine similarity 0.85.</li>
+        <li>Every claim a fact-checker recorded is a known hoax (step 1.1).</li>
+        <li>Embeds posts and known hoaxes with the multilingual sentence model of step 0.7.</li>
+        <li>A post is "claimed false" when its closest known hoax reaches cosine similarity 0.85.</li>
       </ul>
       <p class="code">Board: "Claimed false in any sources?" · Code: <code>pipeline/layer2_label/track1_hoax/claimed_false.py</code></p>
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>303</b><span>posts (0.6%) at 0.85 or above, matching 113 different fact-checks</span></div>
+      <div class="read"><b>304</b><span>posts (0.6%) at 0.85 or above, matching 117 different fact-checks</span></div>
       <div class="read warn"><b>Top match: 34 posts</b><span>The fact-check matched most often is a TurnBackHoax debunk about Norma Risma; the posts matched to it discuss DPR allowances.</span></div>
     </div>
   </div>
@@ -501,7 +501,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="s-1-3">
   <p class="label">Part 1 · track 1 · step 1.3: similar to a known hoax</p>
-  <h2>The 0.70 cutoff sits just above the median similarity, so 14,538 posts (30.8%) get the hoax label</h2>
+  <h2>The 0.70 cutoff sits near the median similarity, so 14,715 posts (31.1%) get the hoax label</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -514,12 +514,12 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="chart-panel"><img src="$chart_hoax_similarity" alt="Histogram of each post's similarity to its closest false-rated claim, peaking near 0.67; 14,538 posts at 0.70 or above get the hoax label, 303 at 0.85 or above"></div>
+      <div class="chart-panel"><img src="$chart_hoax_similarity" alt="Histogram of each post's similarity to its closest fact-checked claim; 14,715 posts at 0.70 or above get the hoax label, 304 at 0.85 or above"></div>
       <div class="read warn"><b>0 of 24</b><span>posts above 0.70 made their matched fact-check's claim, in exploratory checks for the 3 December update</span></div>
     </div>
   </div>
   <p class="caveat">A prevalence estimate needs people to label a representative sample, including posts the matcher did not flag.</p>
-  <aside class="notes">Treat the 14,538 as a pool to sample from for coding, not as a count of hoaxes. Every later table that uses the hoax label inherits this.</aside>
+  <aside class="notes">Treat the 14,715 as a pool to sample from for coding, not as a count of hoaxes. Every later table that uses the hoax label inherits this.</aside>
 </section>
 
 <section class="slide" id="track2" data-tab="Track 2: AI-generated">
@@ -831,7 +831,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     </div>
   </div>
   <p class="caveat">The domain list is a first guess; how to find monetized links is an open question on the board.</p>
-  <aside class="notes">With 41 flagged posts, monetization cannot carry H2 yet. Paid X accounts and creator revenue sharing are not visible in the export.</aside>
+  <aside class="notes">With 41 flagged posts, links cannot carry H2 on their own. The paid checkmark does more of the work (RQ1b, H2 slide); creator revenue sharing payouts are not visible in the export.</aside>
 </section>
 
 <section class="slide" id="merge" data-tab="Merge and analyze">
@@ -881,7 +881,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 
 <section class="slide" id="rq1a">
   <p class="label">Part 2 · analysis · RQ1a: prevalence</p>
-  <h2>600 posts carry both the hoax and the AI-generated label; none is confirmed until people review them</h2>
+  <h2>612 posts carry both the hoax and the AI-generated label; none is confirmed until people review them</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -896,63 +896,63 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <div class="read">
         <table class="mini">
           <tr><th>Posts</th><th class="n">AI-generated</th><th class="n">Authentic</th><th class="n">Uncertain</th></tr>
-          <tr><td>Hoax</td><td class="n hot">600</td><td class="n">9,120</td><td class="n">4,818</td></tr>
-          <tr><td>Manual review</td><td class="n">1,494</td><td class="n">19,414</td><td class="n">11,829</td></tr>
+          <tr><td>Hoax</td><td class="n hot">612</td><td class="n">9,225</td><td class="n">4,878</td></tr>
+          <tr><td>Manual review</td><td class="n">1,482</td><td class="n">19,309</td><td class="n">11,769</td></tr>
         </table>
       </div>
-      <div class="read"><b>383 · 209 · 8</b><span>text, image and video posts among the 600</span></div>
+      <div class="read"><b>392 · 212 · 8</b><span>text, image and video posts among the 612</span></div>
     </div>
   </div>
   <p class="caveat">Both labels are unvalidated (steps 1.3 and 2.5): these are candidates for human coding, not prevalence.</p>
-  <aside class="notes">The 600 are a useful stratum for the coding sample, together with posts from the other cells so that misses can be measured too.</aside>
+  <aside class="notes">The 612 are a useful stratum for the coding sample, together with posts from the other cells so that misses can be measured too.</aside>
 </section>
 
 <section class="slide">
   <p class="label">Part 2 · analysis · RQ1b: spreaders</p>
-  <h2>AI hoax candidates sit in 308 communities, but the cascade comparison cannot test H1 yet</h2>
+  <h2>AI hoax spreaders show X's paid checkmark five times as often as others (17% vs 3%); buzzer coordination cannot be tested yet</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
       <ul>
-        <li>Per community: accounts, buzzer-labelled accounts, verified accounts, AI hoax candidates and other hoax candidates.</li>
-        <li>Compares the mean cascade size of AI hoax candidates with that of other hoax candidates (H1).</li>
+        <li>H1: per author community, counts buzzer-labelled and verified accounts and AI vs other hoax candidates, and compares their cascade sizes.</li>
+        <li>H2: puts each account in its strongest group (posted an AI hoax candidate, other hoaxes only, or no hoax) and compares X's paid "blue" checkmark (X Premium, needed for creator revenue sharing), tip or shop links, traction and follower growth, by buzzer label.</li>
       </ul>
-      <p class="code">Board: "Network metrics, communities, coordination; compare AI vs non-AI hoax cascades" · Code: <code>pipeline/layer3_analyze/analysis/rq1b_spreaders.py</code></p>
+      <p class="code">Board: RQ1b analysis, with H2 moved from RQ1c · Code: <code>pipeline/layer3_analyze/analysis/rq1b_spreaders.py</code> (H1), <code>rq1b_monetization.py</code> (H2)</p>
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="read"><b>308</b><span>of 15,866 communities hold an AI hoax candidate; 99 hold a buzzer-labelled account</span></div>
-      <div class="read"><b>814</b><span>accounts in the largest community: 13 buzzer-labelled, 50 AI hoax and 802 other hoax candidates</span></div>
-      <div class="read warn"><b>Not a test of H1 yet</b><span>Mean cascade size, averaged over communities, is 1.1 posts for AI hoax candidates and 85.5 for other hoax candidates; one 2,233-post cascade drives it, on a network missing reply and quote edges.</span></div>
+      <div class="chart-panel"><img src="$chart_rq1b_paid_accounts" alt="Share of accounts with X's paid checkmark: 17% of 418 accounts that posted an AI hoax candidate (36% of buzzer-labelled ones), 3% of 8,676 that posted other hoaxes only, 2% of 15,071 that posted no hoax"></div>
+      <div class="read warn"><b>H1 not testable yet</b><span>313 of 15,866 communities hold an AI hoax candidate, but the network lacks reply and quote edges (step 4.1).</span></div>
     </div>
   </div>
-  <aside class="notes">Three fixes come before this table means anything: the network bug (step 4.1), the cluster chaining (step 0.7) behind the buzzer score, and validated hoax and AI labels.</aside>
+  <p class="caveat">Tip or shop links: 0–0.4% of accounts in every group. Hoax, AI and buzzer labels are unvalidated, and many people buy X Premium for reach rather than income; a manual profile check comes next.</p>
+  <aside class="notes">H2 has the first signal with any spread: paid checkmarks are concentrated among accounts that posted AI hoax candidates, most of all among buzzer-labelled ones (36%). It shows the capacity to earn, not earnings. Mean traction of AI hoax spreaders is 0.13–0.42 against 0.42–0.87 for others; the 28 buzzer-labelled AI hoax spreaders gained a median 440 followers. H1 needs three fixes first: the network bug (step 4.1), the cluster chaining (step 0.7) behind the buzzer score, and validated hoax and AI labels. Mean cascade sizes (1.1 posts for AI hoax candidates vs 85.3 for other hoaxes, averaged over communities) hinge on one 2,233-post cascade. The largest community has 814 accounts: 13 buzzer-labelled, 50 AI hoax and 817 other hoax candidates.</aside>
 </section>
 
 <section class="slide">
   <p class="label">Part 2 · analysis · RQ1c: narratives</p>
-  <h2>In six of seven narratives, buzzer-labelled accounts are a larger share of AI hoax candidates' authors</h2>
+  <h2>42% of AI hoax candidates fall in the "affan, dpr, kurniawan" cluster, against 26% of other hoaxes</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
       <ul>
-        <li>Per narrative cluster, splits posts into AI hoax candidates (hoax and AI-generated) and the rest.</li>
-        <li>Compares posts, authors, mean traction score, share of monetized posts and share of buzzer-labelled authors (H2).</li>
+        <li>Counts posts and authors per week, per narrative cluster, for AI hoax candidates, other hoaxes and posts that are not hoaxes.</li>
+        <li>Compares where each group's posts fall across the eight narrative clusters (step 5.1).</li>
       </ul>
-      <p class="code">Board: "Narrative distribution; compare traction and monetization of AI vs non-AI hoax accounts" · Code: <code>pipeline/layer3_analyze/analysis/rq1c_narratives.py</code></p>
+      <p class="code">Board: "Narrative distribution" (traction and monetization moved to RQ1b) · Code: <code>pipeline/layer3_analyze/analysis/rq1c_narratives.py</code></p>
     </div>
     <div class="out">
       <h3>Output</h3>
-      <div class="chart-panel"><img src="$chart_rq1c_buzzer_shares" alt="Share of authors labelled buzzer, per narrative cluster: higher among authors of AI hoax candidates than among other authors in six of seven clusters, for example 19.2% against 2.3% in bubarkan, dpr, rakyat"></div>
+      <div class="chart-panel"><img src="$chart_rq1c_narrative_shares" alt="Share of each group's posts per narrative cluster: affan, dpr, kurniawan holds 42% of AI hoax candidates, 26% of other hoaxes and 25% of non-hoax posts; dpr, 000, indonesia holds 16% of AI hoax candidates against 6% of the others"></div>
     </div>
   </div>
-  <p class="caveat">Every input is a candidate label (hoax, AI, buzzer, narrative), and only 41 posts carry a monetization flag, so H2 cannot be tested yet. "com, polri, kompas" has no AI hoax candidate.</p>
-  <aside class="notes">The pattern is worth checking once labels are validated, but buzzer labels and AI hoax labels may share a cause: both pick up the same heavily copied images.</aside>
+  <p class="caveat">Narrative names are the clusters' top words, not coded narratives, and both groups rest on unvalidated hoax and AI labels. "com, polri, kompas" has no AI hoax candidate.</p>
+  <aside class="notes">The weekly counts are in the table for a time series; this chart pools the whole export. "dpr, 000, indonesia" is 89% image posts, so its over-representation among AI hoax candidates may follow the image detectors rather than the narrative.</aside>
 </section>
 
 <section class="slide" id="publish">
   <p class="label">Part 2 · ethics review, then publish</p>
-  <h2>Three anonymized tables are ready for ethics review; no post text, link or handle leaves the project</h2>
+  <h2>Four anonymized tables are ready for ethics review; no post text, link or handle leaves the project</h2>
   <div class="step-grid">
     <div class="does">
       <h3>What it does</h3>
@@ -968,9 +968,10 @@ table.mini { font-size: 14px; color: #e5e7eb; }
       <div class="read">
         <table class="mini">
           <tr><th>Table</th><th class="n">Rows</th><th>One row per</th></tr>
-          <tr><td>rq1a_prevalence</td><td class="n">917</td><td>day × media type × hoax label × AI label</td></tr>
+          <tr><td>rq1a_prevalence</td><td class="n">919</td><td>day × media type × hoax label × AI label</td></tr>
           <tr><td>rq1b_spreaders</td><td class="n">15,866</td><td>community, id pseudonymized</td></tr>
-          <tr><td>rq1c_narratives</td><td class="n">15</td><td>narrative × AI hoax candidate</td></tr>
+          <tr><td>rq1b_monetization</td><td class="n">9</td><td>spreader group × buzzer label</td></tr>
+          <tr><td>rq1c_narratives</td><td class="n">227</td><td>week × narrative × hoax group</td></tr>
         </table>
       </div>
     </div>
@@ -982,7 +983,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
 <section class="slide" data-tab="Next steps">
   <p class="label">Proposal · RQ-to-pipeline mapping</p>
   <h2>Proposal: five response-gap metrics would carry the RQ1 labels into RQ2's policy analysis</h2>
-  <div class="flow" style="height:392px" data-edges="t0.r q1a.l; t1.r q1a.l; t2.r q1a.l; t3.r q1b.l; t4.r q1b.l; t5.r q1b.l; t6.r q1c.l; t7.r q1c.l; q1a.r m1.l; q1a.r m2.l; q1a.r m3.l; q1b.r m4.l; q1c.r m5.l; m1.r q2a.l; m2.r q2a.l; m3.r q2a.l; m4.r q2a.l; m5.r q2a.l; q2a.r q2b.l; pd.r q2b.l; iv.r q2b.l; q2b.b rc.t">
+  <div class="flow" style="height:392px" data-edges="t0.r q1a.l; t1.r q1a.l; t2.r q1a.l; t3.r q1b.l; t4.r q1b.l; t5.r q1b.l; t7.r q1b.l; t6.r q1c.l; q1a.r m1.l; q1a.r m2.l; q1a.r m3.l; q1b.r m4.l; q1b.r m5.l; m1.r q2a.l; m2.r q2a.l; m3.r q2a.l; m4.r q2a.l; m5.r q2a.l; q2a.r q2b.l; pd.r q2b.l; iv.r q2b.l; q2b.b rc.t">
     <div class="lane" data-b="12 6 170 18">Pipeline</div>
     <div class="lane" data-b="212 6 210 18">RQ1 sub-questions</div>
     <div class="lane" data-b="452 6 210 18">Response gap metrics (new)</div>
@@ -994,11 +995,11 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     <div class="node src small" data-n="t3" data-b="12 162 170 34">Track 3: account label</div>
     <div class="node src small" data-n="t4" data-b="12 206 170 34">Track 4: buzzer label</div>
     <div class="node src small" data-n="t5" data-b="12 250 170 34">Network analysis</div>
-    <div class="node src small" data-n="t6" data-b="12 294 170 34">Track 5: narrative label</div>
-    <div class="node src small" data-n="t7" data-b="12 338 170 34">Track 6: traction and monetization</div>
+    <div class="node src small" data-n="t7" data-b="12 294 170 34">Track 6: traction and monetization</div>
+    <div class="node src small" data-n="t6" data-b="12 338 170 34">Track 5: narrative label</div>
     <div class="node rq" data-n="q1a" data-b="212 48 210 86">RQ1a. How prevalent are AI-generated hoaxes, and in what formats?</div>
-    <div class="node rq" data-n="q1b" data-b="212 180 210 86">RQ1b. Who spreads them: buzzer networks or organic accounts?</div>
-    <div class="node rq small" data-n="q1c" data-b="212 290 210 86">RQ1c. What narratives do they carry, and do spreaders seek traction to monetize?</div>
+    <div class="node rq small" data-n="q1b" data-b="212 200 210 86">RQ1b. Who spreads them, buzzer networks or organic accounts, and do they seek traction to monetize?</div>
+    <div class="node rq" data-n="q1c" data-b="212 318 210 74">RQ1c. What narratives do AI-generated hoaxes carry?</div>
     <div class="node small" data-n="m1" data-b="452 30 210 44">Coverage: share of hoaxes debunked</div>
     <div class="node small" data-n="m2" data-b="452 84 210 44">AI coverage: share of AI hoaxes debunked</div>
     <div class="node small" data-n="m3" data-b="452 138 210 44">Speed: first post to first debunk</div>
@@ -1010,7 +1011,7 @@ table.mini { font-size: 14px; color: #e5e7eb; }
     <div class="node rq" data-n="q2b" data-b="932 100 200 96">RQ2b. Why do these gaps exist?</div>
     <div class="node io" data-n="rc" data-b="932 250 200 64">Policy recommendations</div>
   </div>
-  <p class="caveat">Proposal only. The pipeline and research design are unchanged.</p>
+  <p class="caveat">Proposal from the board, updated for the RQ1b/RQ1c split: track 6 and the monetization metric now come from RQ1b.</p>
   <aside class="notes">The new piece is the middle column: five metrics that turn RQ1's labels into measurable gaps in the policy response. RQ2a asks where those gaps are; document coding and interviews then explain why (RQ2b).</aside>
 </section>
 

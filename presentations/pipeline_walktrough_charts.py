@@ -23,7 +23,7 @@ from pipeline.layer1_prepare.cluster import MAX_PHASH_DISTANCE, MIN_DOCUMENT_COS
 from pipeline.layer2_label.track1_hoax.claimed_false import (  # noqa: E402
     CLAIMED_FALSE_SIMILARITY,
     best_match,
-    false_claims,
+    known_hoaxes,
 )
 from pipeline.layer2_label.track1_hoax.similar_to_known_hoax import KNOWN_HOAX_SIMILARITY  # noqa: E402
 from pipeline.layer2_label.track2_ai_generated.quorum import AI_PROBABILITY_THRESHOLD  # noqa: E402
@@ -215,7 +215,7 @@ def cluster_network() -> None:
 
 def hoax_similarity() -> None:
     posts = table("layer1_prepare/link", ["post_id", "document"])
-    claims = false_claims((table("layer2_label/track1_hoax/komdigi"), table("layer2_label/track1_hoax/google_fact_check"),
+    claims = known_hoaxes((table("layer2_label/track1_hoax/komdigi"), table("layer2_label/track1_hoax/google_fact_check"),
                            table("layer2_label/track1_hoax/turnbackhoax")))
     similarity, _ = best_match(posts, claims)
     labels = table("layer2_label/track1_hoax/similar_to_known_hoax")
@@ -232,7 +232,7 @@ def hoax_similarity() -> None:
         ax.axvline(cutoff, color=WHITE, linewidth=1, linestyle="--")
         ax.text(cutoff + 0.005, counts.max() * (0.95 if cutoff == KNOWN_HOAX_SIMILARITY else 0.6),
                 f"{cutoff:.2f}: {count:,} posts", fontsize=10, va="top")
-    ax.set_xlabel("Each post's similarity to its closest false-rated claim")
+    ax.set_xlabel("Each post's similarity to its closest fact-checked claim")
     ax.set_ylabel("Posts")
     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,.0f}"))
     save(fig, "hoax_similarity")
@@ -330,23 +330,57 @@ def community_sizes() -> None:
     save(fig, "community_sizes")
 
 
-def rq1c_buzzer_shares() -> None:
-    rows = table("layer3_analyze/analysis/rq1c_narratives")
-    shares = rows.pivot(index="narrative_theme", columns="ai_hoax", values="buzzer_author_share").dropna()
-    posts = rows[rows["ai_hoax"]].set_index("narrative_theme")["posts"]
-    shares = shares.loc[posts.sort_values().index.intersection(shares.index)]
-    print("[rq1c_buzzer_shares]", shares.round(3).to_dict("index"))
-    fig, ax = plt.subplots(figsize=(SIZE[0], 3.3))
-    y = np.arange(len(shares))
-    ax.hlines(y, shares[False], shares[True], color=MUTED, linewidth=2)
-    ax.scatter(shares[False], y, color=GRAY, zorder=3, label="Other authors")
-    ax.scatter(shares[True], y, color=AMBER, zorder=3, label="Authors of AI hoax candidates")
-    ax.set_yticks(y, [textwrap.fill(f"{name} ({posts[name]})", 26) for name in shares.index], fontsize=9)
-    ax.set_xlim(0, shares.to_numpy().max() * 1.15)
+SPREADER_GROUPS = {"ai_hoax": "Posted an AI hoax candidate", "other_hoax": "Posted other hoaxes only",
+                   "not_hoax": "Posted no hoax"}
+BUZZER_COLORS = {"buzzer": AMBER, "uncertain": GRAY, "organic": ACCENT}
+
+
+def rq1b_paid_accounts() -> None:
+    rows = table("layer3_analyze/analysis/rq1b_monetization")
+    totals = rows.assign(paid=rows["paid_share"] * rows["authors"]).groupby("spreader_group")[["paid", "authors"]].sum()
+    overall = totals["paid"] / totals["authors"]
+    print("[rq1b_paid_accounts] paid share per spreader group:", overall.round(3).to_dict(),
+          "| accounts:", totals["authors"].astype(int).to_dict())
+    fig, ax = plt.subplots(figsize=(SIZE[0], 3.0))
+    groups = list(SPREADER_GROUPS)
+    height = 0.26
+    for offset, (label, color) in enumerate(BUZZER_COLORS.items()):
+        part = rows[rows["buzzer_label"] == label].set_index("spreader_group").reindex(groups)
+        bars = ax.barh(np.arange(len(groups)) + (offset - 1) * height, part["paid_share"], height=height, color=color,
+                       label=f"{label.capitalize()} accounts")
+        for bar, share, authors in zip(bars, part["paid_share"], part["authors"]):
+            ax.text(bar.get_width(), bar.get_y() + bar.get_height() / 2, f"  {share:.0%} of {authors:,}", va="center", fontsize=8)
+    ax.set_yticks(np.arange(len(groups)), [f"{SPREADER_GROUPS[group]}\n{overall[group]:.0%} overall" for group in groups], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 0.5)
     ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    ax.set_xlabel("Authors labelled buzzer")
-    ax.legend(loc="lower right", fontsize=9)
-    save(fig, "rq1c_buzzer_shares")
+    ax.set_xlabel("Accounts shown with X's paid checkmark")
+    ax.legend(loc="lower right", fontsize=8)
+    save(fig, "rq1b_paid_accounts")
+
+
+HOAX_GROUPS = {"ai_hoax": "AI hoax candidates", "other_hoax": "Other hoaxes", "not_hoax": "Not hoax"}
+
+
+def rq1c_narrative_shares() -> None:
+    rows = table("layer3_analyze/analysis/rq1c_narratives")
+    posts = rows.groupby(["narrative_theme", "hoax_group"])["posts"].sum().unstack(fill_value=0)[list(HOAX_GROUPS)]
+    shares = (posts / posts.sum()).sort_values("ai_hoax")
+    print("[rq1c_narrative_shares] share of each group's posts:", shares.round(3).to_dict("index"),
+          "| posts:", posts.sum().to_dict())
+    fig, ax = plt.subplots(figsize=(SIZE[0], 3.4))
+    height = 0.26
+    for offset, ((group, name), color) in enumerate(zip(HOAX_GROUPS.items(), [AMBER, ACCENT, GRAY])):
+        bars = ax.barh(np.arange(len(shares)) + (1 - offset) * height, shares[group], height=height, color=color,
+                       label=f"{name} ({posts[group].sum():,} posts)")
+        if group == "ai_hoax":
+            for bar, share in zip(bars, shares[group]):
+                ax.text(bar.get_width(), bar.get_y() + bar.get_height() / 2, f" {share:.0%}", va="center", fontsize=8, color=AMBER)
+    ax.set_yticks(np.arange(len(shares)), [textwrap.fill(name, 26) for name in shares.index], fontsize=9)
+    ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set_xlabel("Share of the group's posts")
+    ax.legend(loc="lower right", fontsize=8)
+    save(fig, "rq1c_narrative_shares")
 
 
 def main() -> None:
@@ -364,7 +398,8 @@ def main() -> None:
     buzzer_shares()
     engagement_concentration()
     community_sizes()
-    rq1c_buzzer_shares()
+    rq1b_paid_accounts()
+    rq1c_narrative_shares()
     hoax_similarity()
 
 

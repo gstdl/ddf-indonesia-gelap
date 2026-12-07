@@ -16,12 +16,11 @@ def _():
     from pipeline.agreement import cohen_kappa
     from pipeline.hf import embed
     from pipeline.layer1_prepare import export, x_only
-    from pipeline.layer2_label.track1_hoax.claimed_false import is_false_rating
     from pipeline.spreadsheet import spreadsheet_csv
 
     data = Path(__file__).resolve().parent.parent / "data"
     return (
-        BytesIO, TfidfVectorizer, cohen_kappa, data, embed, export, is_false_rating, mo, pd, spreadsheet_csv, x_only,
+        BytesIO, TfidfVectorizer, cohen_kappa, data, embed, export, mo, pd, spreadsheet_csv, x_only,
     )
 
 
@@ -45,15 +44,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(data, is_false_rating, mo, pd, spreadsheet_csv):
+def _(data, mo, pd, spreadsheet_csv):
     window_start = pd.Timestamp("2025-08-01", tz="Asia/Jakarta")
     window_end = pd.Timestamp("2025-11-01", tz="Asia/Jakarta")
     fact_check_tables = data / "layer2_label" / "track1_hoax"
     komdigi = pd.read_parquet(fact_check_tables / "komdigi.parquet")
     google = pd.read_parquet(fact_check_tables / "google_fact_check.parquet")
-    google = google.loc[google["textual_rating"].map(is_false_rating)]
     turnbackhoax = pd.read_parquet(fact_check_tables / "turnbackhoax.parquet")
-    turnbackhoax = turnbackhoax.loc[turnbackhoax["textual_rating"].map(is_false_rating)]
 
     def jakarta_day(dates):
         return dates.dt.tz_convert("Asia/Jakarta").dt.strftime("%Y-%m-%d").fillna("")
@@ -112,11 +109,10 @@ def _(data, is_false_rating, mo, pd, spreadsheet_csv):
         {source_rows}
 
         Komdigi rows are every item in its hoax category published from
-        1 August through 31 October 2025, Jakarta time. TurnBackHoax rows are
-        Mafindo articles published in that window whose title label means false
-        (for example **SALAH** or **PENIPUAN**, not **PARODI** or **BELUM
-        TERBUKTI**). Google rows are reviews rated false whose review date or
-        claim date falls in the window. They come from Google's full listings of
+        1 August through 31 October 2025, Jakarta time. TurnBackHoax rows are every
+        Mafindo article published in that window. Google rows are reviews whose review date or
+        claim date falls in the window. Every fact-check counts, whatever its verdict label.
+        They come from Google's full listings of
         AFP Periksa Fakta and Tirto, plus queries derived from the posts (see
         `pipeline/layer2_label/track1_hoax/google_fact_check.py`).
         CekFakta is not included because it does not respond from this machine.

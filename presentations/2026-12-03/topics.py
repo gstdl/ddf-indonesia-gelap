@@ -45,9 +45,9 @@ TOPIC_NAMES = {
     "akun, mengatasnamakan, whatsapp": "Impersonated official accounts",
     "covid, 19, vaksin": "COVID and health",
     "lowongan, kerja, pt": "Fake job vacancies",
-    "di, video, banjir": "Local disasters and incidents",
-    "di, video, corona": "Viral videos (mixed)",
-    "di, indonesia, dan": "Miscellaneous",
+    "video, gempa, banjir": "Local disasters and incidents",
+    "video, corona, foto": "Viral videos (mixed)",
+    "indonesia, foto, jokowi": "Miscellaneous",
 }
 
 BEFORE_COLOR = "#9CA3AF"
@@ -142,7 +142,7 @@ def main() -> None:
         text.set_color(WHITE)
     fig.text(
         0.01, 0.01,
-        f"Komdigi hoax archive, false-rated claims; before = Jan 2019–Nov 2022 (n={n['before']:,}), "
+        f"Komdigi hoax archive, debunked claims; before = Jan 2019–Nov 2022 (n={n['before']:,}), "
         f"after = Dec 2022–{last:%b %Y} (n={n['after']:,}).\nShows Komdigi's coverage, not hoax prevalence.\n"
         f"Topics: IndoBERT embeddings of claim titles, KMeans k={NARRATIVE_CLUSTERS}; "
         "names assigned by reading example titles.",

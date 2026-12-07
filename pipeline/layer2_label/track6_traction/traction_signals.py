@@ -30,6 +30,6 @@ def run(posts: pd.DataFrame) -> pd.DataFrame:
     signals = posts[["post_id"]].copy()
     signals["engagement"] = posts["likes"] + posts["reposts"] + posts["replies"]
     signals["traction_score"] = signals["engagement"] / posts["reach"].clip(lower=1)
-    signals["follower_growth"] = followers.transform("max") - followers.transform("min")
+    signals["follower_growth"] = followers.transform("max") - followers.transform("min") # shouldn't this add up to 0???
     signals["monetization_flag"] = posts["expanded_urls"].map(is_monetized).astype(bool)
     return signals.sort_values("post_id", ignore_index=True)

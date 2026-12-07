@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding the Transformation of Indonesia's Misinformation Landscape in the Generative AI Era, 8 December 2026</title>
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url($font_regular) format("woff2"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Hanken Grotesk"; src: url($font_italic) format("woff2"); font-weight: 100 900; font-style: italic; }
+:root { --fg: #ffffff; --muted: #9ca3af; --accent: #4fc3f7; --amber: #ffb74d; --green: #81c784; --pink: #f06292; --card: #f4f4f1; --ink: #111111; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg); overflow: hidden;
+  font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+.deck { position: relative; width: 1280px; height: 720px; flex: none; }
+.slide { position: absolute; inset: 0; display: none; padding: 52px 64px 44px; overflow: hidden;
+  background: #000 url($background) no-repeat; background-size: auto 100%; background-position: -330px center; }
+.slide.active { display: block; }
+.nav { position: absolute; top: 14px; right: 40px; z-index: 5; display: flex; gap: 6px; }
+.nav a { font-size: 12.5px; color: #d1d5db; background: rgba(0, 0, 0, 0.75); border: 1px solid #374151; border-radius: 12px;
+  padding: 3px 11px; cursor: pointer; text-decoration: none; }
+.nav a.active { color: #000; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.nav[hidden] { display: none; }
+.label { font-style: italic; font-size: 15px; color: #e5e7eb; margin: 0 0 14px; }
+h2 { font-weight: 700; font-size: 30px; line-height: 1.22; margin: 0 0 22px; max-width: 1080px; }
+.row { display: flex; gap: 28px; align-items: flex-start; }
+.row.center { align-items: center; }
+.panel { flex: 1; min-width: 0; }
+.chart { width: 100%; height: auto; display: block; background: rgba(0, 0, 0, 0.8); border-radius: 6px; }
+.reads { display: flex; flex-direction: column; gap: 14px; width: 340px; flex: none; }
+.read { background: rgba(0, 0, 0, 0.78); border-left: 3px solid var(--accent); padding: 12px 16px; }
+.read.warn { border-left-color: var(--amber); }
+.read.green { border-left-color: var(--green); }
+.read.pink { border-left-color: var(--pink); }
+.read b { display: block; font-size: 28px; line-height: 1.05; color: var(--accent); font-weight: 700; }
+.read.warn b { color: var(--amber); }
+.read.green b { color: var(--green); }
+.read.pink b { color: var(--pink); }
+.reads.compact { gap: 10px; }
+.reads.compact .read { padding: 7px 12px; }
+.reads.compact .read b { font-size: 19px; }
+.reads.compact .read span { font-size: 13px; margin-top: 2px; }
+.key { background: rgba(0, 0, 0, 0.85); border-radius: 6px; padding: 9px 12px; }
+.key p { margin: 0 0 4px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.key ul { margin: 0; padding: 0; }
+.key li { list-style: none; position: relative; padding: 2px 0 2px 15px; font-size: 12.5px; line-height: 1.3; color: #e5e7eb; }
+.key li::before { content: ""; position: absolute; left: 0; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
+.key b { color: #fff; margin-right: 4px; }
+.read span { display: block; font-size: 15px; line-height: 1.35; color: #e5e7eb; margin-top: 4px; }
+.divider { flex: none; align-self: center; }
+.queries { background: rgba(0, 0, 0, 0.85); border-radius: 6px; padding: 12px 16px; font-size: 14px; line-height: 1.35; }
+.queries p { margin: 0 0 9px; }
+.queries b { color: var(--accent); font-weight: 600; }
+.queries code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; color: #e5e7eb; }
+.caveat { position: absolute; left: 64px; bottom: 30px; max-width: 1000px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.counter { position: absolute; right: 40px; bottom: 28px; font-size: 13px; color: var(--muted); }
+.notes { display: none; }
+body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 120px 14px 64px;
+  background: rgba(17, 24, 39, 0.96); border-top: 1px solid #374151; font-size: 15px; line-height: 1.45; color: #f3f4f6; }
+.caption-summary { width: 405px; flex: none; display: grid; gap: 12px; }
+.caption-summary .read b { font-size: 20px; }
+.caption-summary .read span { font-size: 16px; }
+.caption-matrix { background: var(--card); color: var(--ink); overflow: hidden; border-radius: 10px; }
+.caption-matrix p { margin: 0; padding: 12px 14px 4px; font-size: 17px; font-weight: 600; }
+.caption-matrix th, .caption-matrix td { padding: 12px 14px; font-size: 15px; text-transform: none; letter-spacing: 0; }
+.caption-matrix td { text-align: right; font-size: 20px; }
+.caption-matrix thead th:not(:first-child) { text-align: right; }
+.caption-matrix .both { background: #d7eefb; color: #075f8f; font-weight: 700; }
+.caption-examples { flex: 1; min-width: 0; gap: 16px; }
+.caption-examples .card { min-width: 0; padding: 14px 16px; }
+.caption-examples h3 { font-size: 19px; }
+.caption-examples img { display: block; width: 100%; height: 220px; object-fit: contain; background: #e8e8e4; margin-bottom: 10px; }
+.caption-examples .gloss { color: #4b5563; margin-top: 4px; }
+.caption-examples .sample-votes { margin-top: 8px; color: #075f8f; font-weight: 700; }
+.cover h1 { font-weight: 700; font-size: 44px; line-height: 1.18; margin: 96px 0 0; max-width: 700px; }
+.cover .rule { width: 3px; height: 120px; background: #fff; margin: 36px 0 30px 280px; }
+.cover .who { font-size: 18px; line-height: 1.45; color: #f3f4f6; }
+.cover .thanks { font-weight: 300; font-size: 96px; line-height: 1; margin: 64px 0 0; }
+.card { background: var(--card); color: var(--ink); border: 2px solid #000; border-radius: 18px; padding: 18px 22px; }
+.card h3 { margin: 0 0 8px; font-size: 17px; }
+.card p { margin: 0; font-size: 15px; line-height: 1.4; }
+.card .closes { margin-top: 12px; padding-top: 10px; border-top: 1px solid #c9c9c3; font-size: 14px; color: #9a3412; font-weight: 600; }
+.cards { display: flex; gap: 22px; }
+.cards .card { flex: 1; }
+.policy-comparison { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.policy-comparison .card { grid-column: span 2; min-width: 0; padding: 12px 15px; display: grid; gap: 5px; grid-template-rows: 28px auto 1fr auto; }
+.policy-comparison .card:nth-child(4) { grid-column: 2 / span 2; }
+.policy-comparison .card:nth-child(5) { grid-column: 4 / span 2; }
+.policy-comparison .card h3 { margin: 0; font-size: 19px; }
+.policy-comparison .card p { font-size: 16px; line-height: 1.3; }
+.policy-comparison .card p b { color: #075f8f; }
+.policy-comparison .proposed { background: #fff0d6; }
+.policy-comparison .proposed p b { color: #804400; }
+.policy-jurisdiction { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.policy-flag { display: block; width: 36px; height: 24px; flex: none; border: 1px solid #b8bfc5; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #c9c9c3; vertical-align: top; }
+th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #4b5563; }
+td.gap { color: #9a3412; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.timeline { display: flex; position: relative; margin: 0 0 22px; padding: 14px 16px 12px; background: rgba(0, 0, 0, 0.85); border-radius: 8px; }
+.timeline::before { content: ""; position: absolute; left: 16px; right: 16px; top: 21px; height: 2px; background: #6b7280; }
+.timeline div { flex: 1; position: relative; padding-top: 24px; font-size: 14px; line-height: 1.35; color: #e5e7eb; padding-right: 14px; }
+.timeline div::before { content: ""; position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
+.timeline div.next::before { background: #000; border: 3px solid var(--amber); }
+.timeline b { display: block; font-size: 16px; color: #fff; }
+.timeline .next b { color: var(--amber); }
+.photo { width: 100%; display: block; border-radius: 6px; }
+.figcap { font-size: 12.5px; color: #d1d5db; margin-top: 6px; line-height: 1.35; background: rgba(0, 0, 0, 0.8); padding: 4px 6px; }
+.quote { font-size: 19px; line-height: 1.45; font-style: italic; color: #fff; margin: 0 0 12px; background: rgba(0, 0, 0, 0.82); padding: 12px 16px; border-radius: 6px; }
+.examples { display: flex; gap: 14px; }
+.examples figure { margin: 0; flex: 1; min-width: 0; }
+.examples img { width: 100%; height: 230px; object-fit: contain; background: rgba(0, 0, 0, 0.85); border-radius: 6px; display: block; }
+.examples figcaption { font-size: 13px; line-height: 1.35; color: #e5e7eb; margin-top: 6px; background: rgba(0, 0, 0, 0.8); padding: 4px 6px; }
+.examples figcaption b { color: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.step { position: relative; display: grid; grid-template-rows: auto 190px auto 1fr; background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 12px; }
+.step small { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.step .vis { display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #0b1220; border-radius: 6px; padding: 8px; overflow: hidden; }
+.step .vis img { width: 100%; height: 174px; object-fit: contain; }
+.step b { display: block; font-size: 28px; line-height: 1.1; color: var(--accent); margin: 12px 0 4px; }
+.step span { font-size: 14px; line-height: 1.35; color: #e5e7eb; }
+.step:not(:last-child)::after { content: "\203A"; position: absolute; right: -18px; top: 127px; font-size: 30px; color: var(--accent); }
+.mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11px; line-height: 1.35; background: #111827; border: 1px solid #374151; border-radius: 4px; padding: 4px 6px; color: #e5e7eb; }
+.mono.after { border-color: var(--accent); }
+.mono em { font-style: normal; color: var(--accent); }
+.vis .plus { text-align: center; color: var(--muted); font-size: 12px; line-height: 1; }
+.bar100 { display: flex; height: 34px; border-radius: 4px; overflow: hidden; font-size: 13px; font-weight: 700; color: #000; }
+.bar100 i { display: grid; place-items: center; font-style: normal; }
+.vislabel { font-size: 13px; color: #d1d5db; line-height: 1.5; }
+.vislabel i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.qhead { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.flowsvg { display: block; }
+.flowsvg rect.box { fill: rgba(0, 0, 0, 0.88); stroke: #374151; stroke-width: 1; }
+.flowsvg rect.box.key { stroke: var(--accent); }
+.flowsvg text { fill: #e5e7eb; font-size: 13.5px; font-family: "Hanken Grotesk", Arial, sans-serif; }
+.flowsvg text.big { fill: var(--accent); font-size: 21px; font-weight: 700; }
+.flowsvg text.vote { fill: var(--amber); font-size: 19px; font-weight: 700; }
+.flowsvg text.note { fill: var(--amber); font-size: 13px; font-style: italic; }
+.flowsvg path, .flowsvg line { stroke: #6b7280; stroke-width: 1.5; fill: none; }
+.result { margin-top: 10px; display: flex; gap: 14px; }
+.result .read { flex: 1; padding: 8px 14px; }
+.result .read b { font-size: 24px; }
+.claims { background: rgba(0, 0, 0, 0.85); border-radius: 8px; padding: 10px 14px; margin: 0; list-style: none; }
+.claims li { font-size: 14px; line-height: 1.35; padding: 5px 0; border-bottom: 1px solid #1f2937; }
+.claims li:last-child { border-bottom: 0; }
+.claims small { color: var(--muted); }
+.claims .ai { color: var(--amber); font-weight: 600; }
+.vtl { list-style: none; margin: 0; padding: 0; position: relative; flex: 0 0 272px; }
+.vtl::before { content: ""; position: absolute; left: 30px; top: 30px; bottom: 30px; width: 2px; background: #6b7280; }
+.vtl li { position: relative; display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.vtl img { width: 62px; height: 62px; object-fit: cover; border-radius: 50%; border: 2px solid var(--accent); flex: none; background: #000; }
+.vtl div { background: rgba(0, 0, 0, 0.85); border-radius: 6px; padding: 6px 10px; font-size: 13px; line-height: 1.35; }
+.vtl b { color: var(--accent); }
+.vtl i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #000; font-style: normal; font-weight: 700; font-size: 11px; }
+.vtl small { display: block; color: var(--muted); font-size: 12px; }
+.refs { margin: 0; padding: 0; list-style: none; background: rgba(0, 0, 0, 0.85); border-radius: 8px; padding: 12px 18px; }
+.refs li { font-size: 13px; line-height: 1.4; color: #e5e7eb; padding: 4px 0 4px 24px; text-indent: -24px; }
+.refs i { font-style: italic; }
+.icon { width: 28px; height: 28px; color: var(--accent); flex: none; display: block; }
+.read.with-icon { display: flex; gap: 14px; align-items: flex-start; }
+.read.with-icon .icon { margin-top: 3px; }
+.read.warn .icon { color: var(--amber); }
+.read.green .icon { color: var(--green); }
+.read.pink .icon { color: var(--pink); }
+.claims li { display: flex; gap: 12px; align-items: center; }
+.claims img { width: 76px; height: 43px; object-fit: cover; border-radius: 3px; flex: none; display: block; }
+.strip { display: flex; gap: 14px; align-items: center; background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 10px 16px; margin-top: 10px; }
+.strip .icon { color: var(--amber); }
+.strip p { margin: 0; font-size: 14px; line-height: 1.4; color: #e5e7eb; }
+.strip b { color: var(--amber); }
+.gaps { display: flex; flex-direction: column; gap: 8px; width: 1152px; }
+.gaphead, .gaprow { display: grid; grid-template-columns: 44px 380px 26px 290px 26px 1fr; gap: 12px; align-items: center; }
+.gaphead { padding: 0 16px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.gaprow { background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 9px 16px; }
+.gaprow .icon { width: 30px; height: 30px; }
+.gaprow .stat b { display: block; font-size: 22px; line-height: 1.1; color: var(--accent); }
+.gaprow .stat span { display: block; font-size: 13.5px; line-height: 1.35; color: #e5e7eb; }
+.gaprow .policy { font-size: 14px; line-height: 1.35; color: #e5e7eb; }
+.gaprow .lucide-chevron-right { width: 22px; height: 22px; color: #6b7280; }
+.gaprow .gap { display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 1.3; font-weight: 700; color: var(--pink); }
+.card .icon { width: 34px; height: 34px; color: #0277bd; margin-bottom: 10px; }
+.card .closes { display: flex; gap: 8px; align-items: center; }
+.card .closes .icon { width: 18px; height: 18px; color: #9a3412; margin: 0; }
+.answers { display: flex; gap: 20px; }
+.answer { flex: 1; background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 10px; padding: 14px 18px; }
+.answer > b { display: block; font-size: 13px; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
+.answer > p { margin: 0 0 10px; font-size: 19px; line-height: 1.35; color: #fff; font-weight: 600; }
+.answer ul { margin: 0; padding: 0; list-style: none; }
+.answer li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 14px; line-height: 1.35; color: #e5e7eb; border-top: 1px solid #1f2937; }
+.answer li .icon { width: 20px; height: 20px; margin-top: 1px; }
+.answer.rq2 > b { color: var(--amber); }
+.answer.rq2 li .icon { color: var(--amber); }
+.answer li b { color: #fff; }
+.answer.settle > b, .answer.settle li .icon { color: var(--green); }
+.card .viz { margin-top: 12px; padding-top: 10px; border-top: 1px solid #c9c9c3; }
+.viz .vizhead { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.viz .pub { display: flex; gap: 10px; align-items: center; padding: 3px 0; font-size: 12.5px; line-height: 1.3; color: #374151; }
+.viz .pub img { width: 140px; height: 35px; object-fit: cover; border: 1px solid #c9c9c3; border-radius: 3px; flex: none; display: block; }
+.viz .pub b { color: var(--ink); }
+.viz .barlabel { font-size: 12.5px; color: #374151; margin: 4px 0 2px; }
+.viz .bar100 { height: 28px; font-size: 13px; }
+.viz .vizkey { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 12px; color: #374151; }
+.viz .vizkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.viz .ratio { display: flex; align-items: center; gap: 16px; }
+.viz .ratio span { display: block; font-size: 12.5px; color: #374151; }
+.viz .ratio .icon { width: 22px; height: 22px; margin: 0; color: #9ca3af; }
+.viz .tl { position: relative; height: 58px; margin: 2px 0 8px; }
+.viz .tl .axis { position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: #b8b8b0; }
+.viz .tl .band { position: absolute; top: 4px; height: 24px; background: #f9c6d8; border-radius: 3px; font-size: 11px; line-height: 24px; text-align: center; color: #9d174d; font-weight: 600; }
+.viz .tl .dot { position: absolute; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0277bd; }
+.viz .tl .lab { position: absolute; top: 28px; width: 92px; margin-left: -46px; text-align: center; font-size: 11.5px; line-height: 1.25; color: #374151; }
+.viz .tool { display: flex; gap: 12px; align-items: center; padding: 5px 0; font-size: 13px; line-height: 1.35; color: #374151; }
+.viz .tool img { width: 156px; height: 78px; object-fit: cover; border: 1px solid #c9c9c3; border-radius: 4px; flex: none; display: block; }
+.viz .tool b { color: var(--ink); }
+.viz .vizstats { display: flex; gap: 16px; margin-top: 14px; }
+.viz .vizstats > div { flex: 1; }
+.viz .vizstats b, .viz .ratio b { display: block; font-size: 30px; line-height: 1.1; color: #0277bd; }
+.viz .vizstats span { display: block; font-size: 12.5px; line-height: 1.3; color: #374151; }
+.viz .mb { display: grid; grid-template-columns: 128px 1fr 28px; gap: 8px; align-items: center; margin: 5px 0; font-size: 12.5px; color: #374151; }
+.viz .mb i { display: block; height: 12px; border-radius: 2px; background: #0277bd; }
+.viz .mb b { text-align: right; color: var(--ink); }
+.cards.moves { min-height: 420px; }
+.rsample { display: grid; grid-template-columns: 250px 1fr 290px; gap: 18px; align-items: start; }
+.rfunnel > div { background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+.rfunnel > div:nth-child(2) { margin-left: 14px; }
+.rfunnel > div:nth-child(3) { margin-left: 28px; border-color: var(--accent); }
+.rfunnel b { display: block; font-size: 26px; line-height: 1.1; color: var(--accent); }
+.rfunnel span { display: block; font-size: 13px; line-height: 1.3; color: #e5e7eb; }
+.rfunnel p { margin: 10px 0 0; font-size: 12.5px; line-height: 1.4; color: #d1d5db; }
+.rfunnel p b, .rnotes b { display: block; font-size: 12.5px; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber); margin-bottom: 2px; }
+.rtable { padding: 6px 12px; border-radius: 12px; }
+.rtable table { font-size: 11.5px; }
+.rtable th, .rtable td { padding: 2px 6px; line-height: 14px; }
+.rtable th { font-size: 10.5px; }
+.rnotes { background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 8px 14px; }
+.rnotes p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.38; color: #e5e7eb; }
+.rnotes p:last-child { margin-bottom: 0; }
+.moves .card > .icon { float: left; width: 28px; height: 28px; margin: -3px 10px 0 0; }
+.moves .card h3 { line-height: 24px; margin-bottom: 10px; }
+.answers.close li { font-size: 19px; line-height: 1.4; padding: 13px 0; }
+.answers.close li .icon { width: 24px; height: 24px; margin-top: 3px; }
+.answers.close .answer > b { font-size: 15px; margin-bottom: 8px; }
+.platforms { list-style: none; margin: 10px 0 0; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); border-radius: 6px; }
+.platforms li { font-size: 13px; line-height: 1.55; color: #d1d5db; }
+.platforms li.kept { color: var(--accent); }
+.platforms i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; }
+.funnel { display: flex; gap: 10px; align-items: center; background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.funnel > div { flex: 1; }
+.funnel b { display: block; font-size: 24px; line-height: 1.05; color: var(--accent); }
+.funnel span { display: block; font-size: 12.5px; line-height: 1.3; color: #d1d5db; }
+.funnel .ai b { color: var(--amber); }
+.funnel .icon { width: 18px; height: 18px; color: #6b7280; }
+.threads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+.thread { background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 10px 14px; }
+.thread h3 { margin: 0 0 8px; font-size: 14.5px; color: var(--amber); }
+.bub { border-left: 2px solid #4b5563; padding: 2px 0 6px 10px; }
+.bub.d1 { margin-left: 14px; }
+.bub.d2 { margin-left: 28px; border-left-color: var(--accent); }
+.bub small { display: block; font-size: 11px; color: var(--muted); }
+.bub p { margin: 1px 0; font-size: 12.5px; line-height: 1.32; color: #fff; }
+.bub i { display: block; font-size: 11.5px; line-height: 1.3; color: #cbd5e1; }
+.flow6 { display: flex; gap: 10px; align-items: center; margin-top: 68px; }
+.flow6 > .divider { flex: none; }
+.flow6 .fcol { width: 200px; flex: none; }
+.fbox { background: rgba(0, 0, 0, 0.85); border: 1px solid #374151; border-radius: 8px; padding: 7px 12px; }
+.fbox b { display: block; font-size: 24px; line-height: 1.1; color: var(--accent); }
+.fbox span { display: block; font-size: 12.5px; line-height: 1.3; color: #e5e7eb; }
+.fbox.ai { border-color: var(--amber); }
+.fbox.ai b { color: var(--amber); }
+.flow6 .down { text-align: center; font-size: 20px; line-height: 22px; color: #d1d5db; }
+.claims .tag { color: var(--amber); font-weight: 600; font-size: 12px; margin-left: 4px; }
+.legend { display: flex; gap: 18px; font-size: 14px; margin-top: 8px; background: rgba(0, 0, 0, 0.8); padding: 6px 10px; border-radius: 6px; width: fit-content; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.rq { background: rgba(0, 0, 0, 0.82); border: 1px solid #374151; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.rq b { display: block; font-size: 15px; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
+.rq p { margin: 0; font-size: 19px; line-height: 1.38; }
+.rq small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.banner { margin-top: 16px; border-radius: 10px; padding: 14px 20px; width: 1100px;
+  background: linear-gradient(90deg, #1e1b4b, #4c1d95); display: flex; gap: 24px; align-items: center; }
+.banner b { font-size: 20px; font-weight: 400; flex: none; }
+.banner span { font-size: 14.5px; line-height: 1.4; color: #e9d5ff; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; }
+  .viewport { position: static; display: block; }
+  .deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: block; width: 1280px; height: 720px; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .notes, .nav { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="deck" id="deck">
+<nav class="nav" id="nav"></nav>
+
+<section class="slide cover">
+  <h1>Understanding the Indonesia Misinformation Landscape in the Generative AI Era</h1>
+  <div class="rule"></div>
+  <div class="who">Muhammad Kanzia &amp; Gusti Anshari<br>Data &amp; Democracy Fellowship<br>Monash University Indonesia, 2026.</div>
+  <aside class="notes">Ten minutes: the fact checks reported since 2019, our two research questions, the X data from the August 2025 DPR protest wave, four findings, and what policy should do. The detail behind each step is in the backup slides.</aside>
+</section>
+
+<section class="slide" data-section="Background">
+  <p class="label">Background · reported fact checks</p>
+  <h2>Reported fact checks kept coming after ChatGPT, peaking at 6,136 across Komdigi, TurnBackHoax and Google Fact Check Tools in 2024</h2>
+  <img class="chart" src="$chart_fact_checks_yearly" alt="Reported fact checks per year, 2019 to 2026, grouped bars per archive with a line for the total of all three: total 4,706 in 2019, 3,705 in 2022, 5,803 in 2023, 6,136 in 2024; Komdigi 3,782 in 2019 falling to about 1,600 a year after 2022; TurnBackHoax 3,733 in 2024; Google Fact Check 1,797 in 2023">
+  <p class="caveat" style="max-width:1060px">Sources: ¹ Komdigi counts every item in its hoax clarification archive by publication date, up to Nov 2026.<br>² TurnBackHoax counts every article in its archive by publication date, up to early Dec 2026.<br>³ Google Fact Check Tools counts the reviews returned by 112 keyword searches, such as demo, jokowi and deepfake, by claim date, from a snapshot taken on 22 Aug 2026.</p>
+  <aside class="notes">Reported fact checks are what fact-checkers chose to check, not hoax prevalence. Komdigi peaked in 2019 (election, then COVID); TurnBackHoax in 2024 (election); Google's 2023 peak comes from its query mix. Google also indexes TurnBackHoax, so the bars are not added up. The pipeline's own Google extract is smaller (2,045 reviews from 50 queries derived from the X posts, plus AFP and Tirto).</aside>
+</section>
+
+<section class="slide" data-section="Questions">
+  <p class="label">The gap and our questions</p>
+  <h2>No study yet tests whether AI&#8209;made hoaxes spread differently in Indonesia, so we ask two questions</h2>
+  <div class="row">
+    <div class="reads" style="width:580px">
+      <div class="read with-icon">$icon_eye<div><b>More believable</b><span>Realistic AI images that look like strong evidence raise belief in false headlines, though corrections still work (Guo et al., 2025)</span></div></div>
+      <div class="read with-icon">$icon_trending_up<div><b>More viral on X</b><span>AI-made posts flagged by Community Notes go viral more often than conventional misinformation (Drolsbach et al., 2025; Chrysidis et al., 2026), on a platform where false news already outpaces true news (Vosoughi et al., 2018)</span></div></div>
+      <div class="read warn with-icon">$icon_map_pin<div><b>Indonesia context</b><span>In the 2024 election, belief in deepfakes followed partisanship (Muhtadi &amp; Wihardja, 2024); other work covers trust and attacks on candidates (Boediman, 2025; Subekti et al., 2025), not how AI-made hoaxes spread</span></div></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Studies elsewhere, mostly on X</span><span><i style="background:var(--amber)"></i>Studies in Indonesia</span></div>
+    </div>
+    <div class="panel">
+      <div class="rq"><b>RQ1 · PRESENCE AND SPREAD</b><p>Did AI-made hoaxes during #IndonesiaGelap spread differently from conventional ones?</p></div>
+      <div class="rq"><b>RQ2 · POLICY GAPS</b><p>How do current policy responses leave gaps against the newer hoax patterns we found?</p></div>
+    </div>
+  </div>
+  <aside class="notes">Experiments show realistic AI images make false headlines more believable, although corrections still work. On X, AI-made misinformation flagged by Community Notes goes viral more often than conventional misinformation. In Indonesia, studies cover belief in election deepfakes, trust and attacks on candidates, but none tests whether AI-made hoaxes spread differently from conventional ones. That is the gap RQ1 fills; RQ2 maps what RQ1 finds onto Indonesia's policy instruments (backup: the policy timeline).</aside>
+</section>
+
+<section class="slide" data-section="Data">
+  <p class="label">Data collection and processing · export</p>
+  <h2>Of 94,736 exported posts, we keep the 47,275 from X, which peak at 7,723 posts on 29 Aug, the day Affan Kurniawan died</h2>
+  <div class="row center" style="gap:22px">
+    <div class="panel" style="flex:0 0 190px">
+      <img class="chart" src="$chart_export_platforms" alt="Donut of the 94,736 exported posts by platform: X 47,275 kept; YouTube 30,766, Facebook 14,217 and Instagram 2,478 dropped">
+      <ul class="platforms">
+        <li class="kept"><i style="background:#4FC3F7"></i>X <b>47,275</b> kept (50%)</li>
+        <li><i style="background:#9CA3AF"></i>YouTube 30,766 (32%)</li>
+        <li><i style="background:#6B7280"></i>Facebook 14,217 (15%)</li>
+        <li><i style="background:#4B5563"></i>Instagram 2,478 (3%)</li>
+      </ul>
+    </div>
+    <svg class="divider" width="30" height="300" viewBox="0 0 30 300" aria-hidden="true">
+      <line x1="15" y1="0" x2="15" y2="300" stroke="#6B7280" stroke-width="2"/>
+      <circle cx="15" cy="150" r="14" fill="#4FC3F7"/>
+      <polyline points="11,142 19,150 11,158" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="panel">
+      <img class="chart" src="$chart_export_timeline" alt="X posts per day, 1 August to 31 October 2025, stacked by replies, quotes and other, peaking at 7,723 on 29 August 2025, with numbered markers for the four events listed on the right">
+    </div>
+    <ol class="vtl">
+      <li><img src="$event_1" alt="Indra Iskandar"><div><i>1</i> <b>18 Aug</b> "Allowance, not a 100 million salary"<small>Indra Iskandar, DPR secretary-general</small></div></li>
+      <li><img src="$event_2" alt="Nafa Urbach"><div><i>2</i> <b>22 Aug</b> "Severe traffic from Bintaro"<small>Nafa Urbach, DPR member</small></div></li>
+      <li><img src="$event_3" alt="Ahmad Sahroni"><div><i>3</i> <b>22 Aug</b> "Dumbest people in the world"<small>Ahmad Sahroni, DPR member</small></div></li>
+      <li><img src="$event_4" alt="Affan Kurniawan"><div><i>4</i> <b>29 Aug</b> Affan Kurniawan dies after a Brimob vehicle runs him over<small>ojol driver</small></div></li>
+    </ol>
+  </div>
+  <p class="caveat">Source: Brandwatch export of X posts matching our query, 1 Aug to 31 Oct 2025.</p>
+  <aside class="notes">Statements by DPR members on 18 and 22 August built the wave; Affan Kurniawan's death broke it open. Replies and quotes are more than half of all posts. Footnote detail: Brandwatch exports only what its query matched, so this is not all of X. Dates are Jakarta time, 1 Aug to 31 Oct 2025, and 81% of posts fall between 25 Aug and 10 Sep.</aside>
+</section>
+
+<section class="slide" data-section="Findings">
+  <p class="label">Findings · RQ1 · hoaxes</p>
+  <h2>Fact&#8209;checkers reported 168 protest hoaxes during the wave, peaking at 48 the week after Affan's death; only 9 involved AI&#8209;made content</h2>
+  <div class="row">
+    <div class="panel" style="flex:0 0 560px"><img class="chart" src="$chart_protest_fact_checks" alt="Protest fact checks per week, August to October 2025, stacked by Komdigi, TurnBackHoax and AFP, with X posts per week as a line: X posts peak in the week of 25 August, fact checks a week later at 48"></div>
+    <div class="panel">
+      <div class="funnel"><div><b>911</b><span>fact checks published 1 Aug to 31 Oct 2025</span></div>$icon_chevron_right<div><b>168</b><span>name a protest term in their title</span></div>$icon_chevron_right<div class="ai"><b>9</b><span>involve AI-made content</span></div></div>
+      <ul class="claims">
+        <li><img src="$fact_check_dissolve_dpr" alt="TurnBackHoax header image: fabricated content"><div>[SALAH] 25 Agustus 2025 Bakal Ada Demo Pembubaran DPR <small>TurnBackHoax, 22 Aug</small></div></li>
+        <li><img src="$fact_check_foreign_soldiers" alt="Komdigi header image stamped HOAKS"><div>[HOAKS] Tentara Jepang dan Australia Ikut Jaga Demonstrasi pada 25 Agustus 2025 <small>Komdigi, 2 Sep</small></div></li>
+        <li><img src="$fact_check_brimob_killed" alt="TurnBackHoax header image: fabricated content"><div>[SALAH] 10 Brimob Tewas Dalam Pengamanan Demo <small>TurnBackHoax, 3 Sep</small></div></li>
+        <li><img src="$fact_check_jakarta_ablaze" alt="TurnBackHoax header image: false context"><div>[SALAH] Video Jakarta Membara, Demo 25 Agustus 2025 <small>TurnBackHoax, 31 Aug</small></div></li>
+        <li><img src="$fact_check_sahroni_spain" alt="Komdigi header image stamped HOAKS"><div>[HOAKS] Video Ahmad Sahroni Ditangkap Polisi Spanyol <small>Komdigi, 13 Sep</small><span class="tag">AI-made</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="caveat">Source: Komdigi, TurnBackHoax and AFP fact checks, 1 Aug to 31 Oct 2025.</p>
+  <aside class="notes">RQ1, hoax side: what hoaxes did the wave carry? Of 911 fact checks published during the wave, 168 are about the protests, found by protest terms in the title; only 9 involved AI-made content. They are mostly fabricated events (soldiers, deaths, fake demo calls) and recycled or misattributed videos. Fact checks peak the week after the X peak; the bars count fact-check articles and the line counts X posts, so they are not a share of each other. Where we could trace a claim to its first X post, fact checks followed 2 to 5 days later (backup slide). We do not count hoax posts on X yet: the similarity matcher pairs posts with unrelated claims, so a count from it would mislead. Footnote detail: Fact checks by Komdigi, TurnBackHoax and AFP. The 168 have a protest term in their title, such as dpr, demo, unjuk rasa, affan, ojol, brimob, tunjangan, penjarahan, sahroni, bubarkan, kerusuhan or ricuh (Komdigi 80, TurnBackHoax 82, AFP 6), and 49 of them name a video. An AI agent read the keyword matches to mark the AI-made ones. Claims are the fact-checkers' original titles; how fast they followed the first X post is in the backup slides.</aside>
+</section>
+
+<section class="slide" data-section="Findings">
+  <p class="label">Findings · RQ1 · AI detection</p>
+  <h2>A post counts as AI&#8209;made only when two of three detectors agree, giving 2,072 X posts (4.4%), hoax or not</h2>
+  <div class="flow6">
+    <div class="fcol">
+      <div class="fbox"><b>47,275</b><span>X posts in our export</span></div>
+      <div class="down">&darr;</div>
+      <div class="fbox"><b>46,966</b><span>photo and text posts; 309 videos left out</span></div>
+      <div class="down">&darr;</div>
+      <div class="fbox"><b>30,407</b><span>originals and quotes the detectors score; 16,559 replies are not scored</span></div>
+    </div>
+    <svg class="divider" viewBox="0 0 30 326" width="30" height="326" aria-hidden="true"><line x1="15" y1="6" x2="15" y2="320" style="stroke:#6B7280;stroke-width:2"/><circle cx="15" cy="163" r="12" style="fill:#4FC3F7;stroke:none"/><polyline points="11,156 18,163 11,170" style="fill:none;stroke:#000;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"/></svg>
+    <img class="chart" src="$chart_detector_venn" style="width:auto;height:326px;flex:none" alt="Two Venn diagrams of three detectors each. Text posts, 19,490 scored: XLM-RoBERTa alone 514, IndoBERT alone 1, mmBERT alone 8,144; two or three agree on 1,357 (1,344 XLM-RoBERTa and mmBERT, 12 all three, 1 IndoBERT and mmBERT). Photo posts, 10,917 scored: Community Forensics alone 7, OpenFake alone 402, ConvNeXt alone 5,443; two or three agree on 724 (649 OpenFake and ConvNeXt, 36 all three, 23 Community Forensics and OpenFake, 16 Community Forensics and ConvNeXt)">
+    <svg class="divider" viewBox="0 0 30 326" width="30" height="326" aria-hidden="true"><line x1="15" y1="6" x2="15" y2="320" style="stroke:#6B7280;stroke-width:2"/><circle cx="15" cy="163" r="12" style="fill:#4FC3F7;stroke:none"/><polyline points="11,156 18,163 11,170" style="fill:none;stroke:#000;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"/></svg>
+    <div class="fcol">
+      <div class="fbox"><b>2,081</b><span>posts two or three detectors call AI, 1,357 text and 724 photo</span></div>
+      <div class="down">&darr;</div>
+      <div class="fbox"><b>&minus;11 +2</b><span>replies call 11 of them real, and 2 unscored posts AI; 148 posts have a reply verdict, 12 from Grok</span></div>
+      <div class="down">&darr;</div>
+      <div class="fbox ai"><b>2,072</b><span>AI-made, 4.4% of the 46,966</span></div>
+    </div>
+  </div>
+  <p class="caveat">Sources: our X export; six Hugging Face detector models.</p>
+  <aside class="notes">Population: 47,275 X posts, 46,966 once the 309 videos are left out; the detectors score the 30,407 originals and quotes, and the 16,559 replies are not scored. Each circle is one detector's AI votes (probability 0.5 or more); each number counts the posts with that combination of votes. Only the blue regions, where two or three detectors agree, count as AI-made: 1,357 text and 724 photo posts. The big single-detector regions show why. mmBERT alone flags 8,144 text posts and ConvNeXt alone 5,443 photos, and none of those count. Replies then adjust the vote for the 148 posts that have a reply verdict (12 from Grok, all real; 136 from community replies, 8 AI and 128 real). 11 detector-AI posts are dropped because replies call them real, and 2 posts no detector scored count because replies call them AI. This is a different count from slide 5: the 9 there are hoaxes fact-checkers confirmed and that involve AI; the 2,072 here are posts of any kind, labelled by models nobody has tested on Indonesian posts. The full detection pipeline is in the backup slides.</aside>
+</section>
+
+<section class="slide" data-section="Findings">
+  <p class="label">Findings · RQ1 · reach</p>
+  <h2>In our hand&#8209;coded sample, 10 of 17 AI&#8209;made posts had zero reach, yet the two most&#8209;reached posts were AI&#8209;made</h2>
+  <img class="chart" src="$chart_reach_units" style="width:auto;height:440px;margin:0 auto" alt="One square per hand-coded post, with eight sample posts and their images. Hoax, not AI: 5 posts, 3 with any reach (5,617, 5,030 and 4,192). AI-made: 17 posts, 7 with any reach (8,186, 7,746, 5,805, 2,978, 1,574, 1,166 and 333); the other 10 are dimmed. Images and quotes from four posts in each row">
+  <p class="caveat">Source: our hand coding of posts the pipeline labelled AI-made and hoax-like, 8 Aug to 5 Sep 2025; reach is Brandwatch's estimate.</p>
+  <aside class="notes">RQ1, spread: did AI-made content travel? Detectors disagree and nobody has tested them on Indonesian posts, so we coded a sample by hand. In it, most AI-made posts went nowhere: 10 of 17 had zero reach. But spread is lopsided, and the two posts that reached the most people (8,186 and 7,746) were AI-made, ahead of the best non-AI hoax (5,617). The samples are small (5 and 17), so this is a pattern to test on a larger labelled sample, not a prevalence estimate. None of these posts has a fact-check verdict yet, which is why the AI row is called AI-made rather than hoax. Footnote detail: Each square is one post, filled with the people it reached, or outlined if its reach is zero. Detectors are untested on Indonesian posts, so we coded by hand 74 of the 612 posts the pipeline labelled both AI-made and similar to a fact-checked claim; these 22 were coded as hoax without AI or as AI-made. No post has a fact-check verdict yet, and 7 AI-made posts make no claim. Reach is Brandwatch's estimate.</aside>
+</section>
+
+<section class="slide" data-section="Findings">
+  <p class="label">Findings · RQ1 · accounts</p>
+  <h2>277 verified accounts, the only kind X pays, receive 44% of all replies and quotes</h2>
+  <div class="row center">
+    <div class="panel" style="flex:0 0 600px">
+      <img class="chart" src="$chart_accounts_network" alt="Flow from who replies or quotes to who receives it: organic accounts send 17,558 (8,631 to verified, 6,340 to accounts outside the export, 2,546 to other organic accounts); verified accounts send 2,429; buzzer-flagged accounts send 2,632; monetising accounts send 128. Verified accounts receive 9,890, accounts outside the export 8,947, organic accounts 3,858">
+    </div>
+    <div class="reads compact" style="width:auto;flex:1">
+      <div class="key">
+        <p>How each account is labelled from our export data, first match wins</p>
+        <ul>
+          <li style="--dot:#4FC3F7"><b>Verified</b> X shows a blue, gold or grey checkmark</li>
+          <li style="--dot:#FFB74D"><b>Monetising</b> posts or links advertise gambling, adult content, products, tips or buzzer services</li>
+          <li style="--dot:#F06292"><b>Buzzer-flagged</b> 2 of 3 signs we compute from its posts in the export: 5+ posts in an hour, 2+ copies of a post 3+ accounts shared within an hour, followers under a tenth of following</li>
+          <li style="--dot:#9CA3AF"><b>Organic</b> every other account in the export</li>
+          <li style="--dot:#4B5563"><b>Outside the export</b> receives replies but posted nothing our query caught</li>
+        </ul>
+      </div>
+      <div class="read"><b>35%</b><span>of the 22,747 replies and quotes go to just 10 accounts, 5 of them verified</span></div>
+      <div class="read pink"><b>9 of 20</b><span>accounts that link otherwise separate reply groups are buzzer-flagged, though such accounts are 0.9% of all accounts</span></div>
+      <div class="read warn"><b>22 of 167</b><span>monetising accounts reply or quote at all, 128 times in total. The gambling, adult, product and tip accounts post into the hashtags instead</span></div>
+    </div>
+  </div>
+  <p class="caveat">Source: replies and quotes in our X export, 1 Aug to 31 Oct 2025, among 17,568 accounts.</p>
+  <aside class="notes">So what: 277 verified accounts receive 9,890 of the 22,747 replies and quotes (43.5%), and verified accounts are the only ones X can pay, so a payment or platform lever on them reaches most of the conversation (slide 11). Organic accounts aim 8,631 replies and quotes at them, and 115 buzzer-flagged accounts add 976 more. This is a social network analysis at the level of account types. Ties are replies and quotes, directed from the replier to the account replied to and weighted by count. Most conversation flows to verified accounts (news outlets, politicians, paid checkmarks) and to accounts outside the export. Buzzer-flagged accounts send 2,632 replies and quotes but receive almost none, so they reply into other people's threads. To find bridges we split the network into 1,373 reply groups (Louvain communities, modularity 0.77) and ranked accounts by betweenness, which counts how often an account sits on the shortest path between others: 9 of the top 20 are buzzer-flagged. Buzzer and monetising labels are automated, so the next step is to check those 9 accounts' posting history before calling them coordinated. The pipeline's own interaction network drops replies and quotes (a URL pattern bug in step 4.1); this network is rebuilt from the reply and quote links. Footnote detail: The left side shows who replies or quotes, the right side whose post receives it, and band width is the number of replies and quotes. The network covers the 17,568 accounts in our X export, 1 Aug to 31 Oct 2025. "Outside the export" means accounts the query did not capture. The labels are our own rules applied to the exported posts and profiles, not X data on bots. No account is named.</aside>
+</section>
+
+<section class="slide" data-section="Policy">
+  <p class="label">Policy · RQ2 · gaps</p>
+  <h2>Labels would miss four patterns we found: conventional hoaxes, undetectable AI, vanished media and monetised reach</h2>
+  <div class="gaps">
+    <div class="gaphead"><span></span><span>What we found (RQ1)</span><span></span><span>What current or planned policy does</span><span></span><span>Gap</span></div>
+    <div class="gaprow">$icon_layers<div class="stat"><b>9 of 168</b><span>protest hoaxes fact-checkers reported involved AI-made content</span></div>$icon_chevron_right<div class="policy">The planned label targets AI-made content only</div>$icon_chevron_right<div class="gap">Most hoaxes stay out of scope</div></div>
+    <div class="gaprow">$icon_scan_search<div class="stat"><b>0.1% to 56%</b><span>of posts flagged by single detectors; watermarks need the developer's keys</span></div>$icon_chevron_right<div class="policy">Assumes AI content can be identified</div>$icon_chevron_right<div class="gap">Unlabelled AI content cannot be verified</div></div>
+    <div class="gaprow">$icon_image_off<div class="stat"><b>1,699</b><span>photos removed from X (9%), and 93% of video posts came with no media link</span></div>$icon_chevron_right<div class="policy">Prosecution and fact checks act after the fact</div>$icon_chevron_right<div class="gap">Evidence disappears before review</div></div>
+    <div class="gaprow">$icon_coins<div class="stat"><b>167</b><span>unverified accounts ride protest hashtags with gambling, adult and shop links; 712 verified accounts can earn from X's revenue sharing</span></div>$icon_chevron_right<div class="policy">Labels say nothing about monetisation</div>$icon_chevron_right<div class="gap">Paid reach is untouched</div></div>
+  </div>
+  <div class="banner"><b>International AI Safety Report 2026</b><span>&quot;Evidence dilemma&quot;: policymakers may have to act on general-purpose AI before there is clear evidence of its capabilities and risks.</span></div>
+  <aside class="notes">RQ2: each RQ1 pattern mapped to the provision that should catch it. The evidence dilemma is why we recommend measures that work without perfect AI detection. Footnote detail: These findings come from fact-check records and automated labels, not a validated count.</aside>
+</section>
+
+<section class="slide" data-section="Policy">
+  <p class="label">Policy · RQ2 · benchmark</p>
+  <h2>AI-labelling rules in force and Indonesia's proposal</h2>
+  <div class="cards policy-comparison">
+    <div class="card">
+      <h3 class="policy-jurisdiction"><img class="policy-flag" src="$flag_cn" alt="">China¹</h3>
+      <p><b>Who must act:</b> AI providers, platforms and users.</p>
+      <p><b>What the rule requires:</b> Providers add visible labels and metadata. Platforms check and label. Users declare AI content.</p>
+      <p><b>Status / effective date:</b> In force since 1 Sep 2025.</p>
+    </div>
+    <div class="card">
+      <h3 class="policy-jurisdiction"><img class="policy-flag" src="$flag_kr" alt="">South Korea²</h3>
+      <p><b>Who must act:</b> AI businesses.</p>
+      <p><b>What the rule requires:</b> Give advance notice for products and services using high-impact or generative AI. Label generated outputs.</p>
+      <p><b>Status / effective date:</b> In force 22 Jan 2026.</p>
+    </div>
+    <div class="card">
+      <h3 class="policy-jurisdiction"><img class="policy-flag" src="$flag_eu" alt="">EU³</h3>
+      <p><b>Who must act:</b> Providers and deployers.</p>
+      <p><b>What the rule requires:</b> Providers add machine-readable marks. Deployers disclose deepfakes and certain public-interest AI text.</p>
+      <p><b>Status / effective date:</b> Applies from 2 Aug 2026.</p>
+    </div>
+    <div class="card">
+      <h3 class="policy-jurisdiction"><img class="policy-flag" src="$flag_us_ca" alt="">California⁴</h3>
+      <p><b>Who must act:</b> Generative AI providers.</p>
+      <p><b>What the rule requires:</b> Offer a free public tool to check media their system made or altered. Add provenance metadata where feasible.</p>
+      <p><b>Status / effective date:</b> Operative 2 Aug 2026. Amended 30 Sep 2026.</p>
+    </div>
+    <div class="card proposed">
+      <h3 class="policy-jurisdiction"><img class="policy-flag" src="$flag_id" alt="">Indonesia⁵</h3>
+      <p><b>Who must act:</b> AI developers (proposed).</p>
+      <p><b>What the rule requires:</b> Komdigi is considering labels for AI-generated media.</p>
+      <p><b>Status / effective date:</b> Proposal under study. No effective date.</p>
+    </div>
+  </div>
+  <p class="caveat">Sources: ¹ China, Measures for Labelling AI-Generated Synthetic Content, Arts. 4–6, 10 and 14 (2025).<br>² South Korea, AI Basic Act, Art. 31; Ministry of Science and ICT commencement notice (2026).<br>³ EU AI Act, Arts. 50, 111 and 113 (consolidated July 2026).<br>⁴ California Business and Professions Code §§ 22757.1–22757.3 and 22757.6; SB 1000 (2026).<br>⁵ Komdigi press release 217/HM-KKD/10/2026 (17 Oct 2026).</p>
+  <aside class="notes">EU Article 111 provides a December 2026 marking deadline for covered systems placed on the market before 2 August 2026. South Korea's advance notice covers products and services based on high-impact or generative AI; its output-marking duty applies to generative AI. California's tool can be provided by a compliant third party. Minor edits are excluded, and systems primarily designed as assistive technology are exempt until 1 January 2029. Indonesia has not announced an effective date for the proposal.</aside>
+</section>
+
+<section class="slide" data-section="Policy">
+  <p class="label">Policy · RQ2 · recommendations</p>
+  <h2>Three moves close the gaps: provenance duties for platforms, evidence access for fact&#8209;checkers, and demonetising repeat spreaders</h2>
+  <div class="cards moves">
+    <div class="card">$icon_fingerprint<h3>1. Platforms read provenance</h3><p>Platforms must read and show provenance marks, not only developers add them.</p>
+      <div class="viz"><div class="vizhead">Public checkers opened only after the protests</div>
+        <div class="tl"><div class="axis"></div><div class="band" style="left:5.6%;width:16.7%">Protests</div>
+          <div class="dot" style="left:25.8%"></div><div class="lab" style="left:25.8%">Nov 2025<br>Gemini app¹</div>
+          <div class="dot" style="left:58.9%"></div><div class="lab" style="left:58.9%">May 2026<br>OpenAI²</div>
+          <div class="dot" style="left:84.6%"></div><div class="lab" style="left:84.6%">Oct 2026<br>SynthID for all¹</div></div>
+        <div class="tool"><img src="$checker_synthid" alt="Google's SynthID Detector page: Identify AI-generated media, upload a file for detection"><span><b>Google SynthID</b><br>In the Gemini app from 20 Nov 2025; Detector open to all from 7 Oct 2026</span></div>
+        <div class="tool"><img src="$checker_openai" alt="OpenAI's verification page: Check content for OpenAI provenance signals"><span><b>OpenAI verification tool</b><br>Public preview from 19 May 2026</span></div>
+      </div></div>
+    <div class="card">$icon_archive<h3>2. Preserve the evidence</h3><p>Preserve removed media and open fact-check archives to fact-checkers.</p>
+      <div class="viz"><div class="vizhead">Media we could still fetch, by post type³</div>
+        <div class="barlabel">Photo posts (18,398)</div>
+        <div class="bar100"><i style="width:90.5%;background:var(--accent)">91%</i><i style="width:9.3%;background:var(--amber)">9%</i><i style="width:0.2%;background:var(--muted)"></i></div>
+        <div class="barlabel">Video posts (4,762)</div>
+        <div class="bar100"><i style="width:6.5%;background:var(--accent)">6%</i><i style="width:0.5%;background:var(--amber)"></i><i style="width:93%;background:var(--muted)">93%</i></div>
+        <div class="vizkey"><span><i style="background:var(--accent)"></i>still on X</span><span><i style="background:var(--amber)"></i>removed by X</span><span><i style="background:var(--muted)"></i>no media link in export</span></div>
+        <div class="vizstats"><div><b>1,699</b><span>photos removed by X before we could fetch them</span></div><div><b>4,429</b><span>video posts reached us with no media link</span></div></div>
+      </div></div>
+    <div class="card">$icon_hand_coins<h3>3. Demonetise repeat spreaders</h3><p>Cut X payouts to repeat hoax spreaders and hashtag hijackers, AI-made or not.</p>
+      <div class="viz"><div class="vizhead">712 verified accounts, the only kind X pays, wrote</div>
+        <div class="ratio"><div><b>13%</b><span>of posts³</span></div>$icon_chevron_right<div><b>78%</b><span>of reach³</span></div></div>
+        <div class="vizhead" style="margin-top:14px">167 unverified accounts sell into the protest hashtags</div>
+        <div class="mb"><span>Online gambling</span><i style="width:100%"></i><b>109</b></div>
+        <div class="mb"><span>Adult content</span><i style="width:28.4%"></i><b>31</b></div>
+        <div class="mb"><span>Shops and referrals</span><i style="width:17.4%"></i><b>19</b></div>
+        <div class="mb"><span>Tips, link-in-bio</span><i style="width:9.2%"></i><b>10</b></div>
+        <div class="mb"><span>Buzzer services</span><i style="width:3.7%"></i><b>4</b></div>
+      </div></div>
+  </div>
+  <p class="caveat">Sources: ¹ Google, Gemini and SynthID Detector announcements (2025, 2026).<br>² OpenAI, provenance verification tool announcement (2026).<br>³ X export via Brandwatch and our media retrieval checks; reach is Brandwatch's estimate.</p>
+  <aside class="notes">Each move answers one gap on the previous slide. Provenance answers unverifiable AI content, evidence access answers vanished media, and the money lever answers paid reach and conventional hoaxes. Provenance: the first public checks opened after the protests, and each reads only its own developer's marks, so platforms are the one place that could read them all. Evidence: 9% of photos were already removed when we fetched them, and for videos we never got a link. Money: verified accounts wrote 13% of posts but drew 78% of Brandwatch's estimated reach, and only verified accounts can join X's revenue sharing, so that is where a payment lever bites. Draft: agree the three moves with the team before presenting. Footnote detail: Tool launches announced by Google (2025, 2026) and OpenAI (2026); each finds only its own developer's marks, and Google's also its partners'. An account can sell more than one kind. Removed means the media link answers 403, 404 or 410; the export gives no link for most videos, which may reflect how Brandwatch exports video. Reach is Brandwatch's estimate.</aside>
+</section>
+
+<section class="slide" data-section="Closing">
+  <p class="label">Conclusion</p>
+  <h2>AI&#8209;made hoaxes were rare and spread unevenly; whether they travel further needs data we do not have yet</h2>
+  <div class="answers close">
+    <div class="answer">
+      <b>WHAT WE CAN SAY</b>
+      <ul>
+        <li>$icon_layers<span><b>RQ1.</b> Unevenly, in a small sample. Most AI&#8209;made posts we coded had zero reach, but the two most-reached were AI&#8209;made.</span></li>
+        <li>$icon_gavel<span><b>RQ2.</b> The planned label covers only labelled AI content, a small part of what we found.</span></li>
+      </ul>
+    </div>
+    <div class="answer rq2">
+      <b>WHAT WE CANNOT SAY YET</b>
+      <ul>
+        <li>$icon_trending_up<span>Whether AI-made posts spread further, since 22 hand-coded posts are too few to tell</span></li>
+        <li>$icon_search_x<span>How many hoax posts X carried, since our claim matcher pairs posts with unrelated claims</span></li>
+        <li>$icon_bot<span>The real AI-made share, since none of our detectors has been tested on Indonesian posts</span></li>
+      </ul>
+    </div>
+    <div class="answer settle">
+      <b>WHAT WOULD SETTLE IT</b>
+      <ul>
+        <li>$icon_scan_search<span>Indonesian posts of known origin, to test the detectors</span></li>
+        <li>$icon_image_off<span>Access to removed photos and videos, from X or data vendors</span></li>
+        <li>$icon_users<span>A larger sample coded with fact-checkers, including posts they never checked</span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Do not re-read the findings; the audience has just seen them. Give the two short answers, then spend the time on what is still open and what data would close it. RQ1: in our small hand-coded sample, spread was uneven rather than uniformly higher. RQ2: the label covers the smallest part of the problem. The three open questions each need data we cannot collect alone, which is the ask.</aside>
+</section>
+
+<section class="slide cover" data-section="Closing">
+  <div class="thanks">Thank you</div>
+  <div class="rule"></div>
+  <div class="who">Muhammad Kanzia &amp; Gusti Anshari<br>Data &amp; Democracy Fellowship<br>Monash University Indonesia, 2026.</div>
+</section>
+
+<section class="slide cover backup">
+  <div class="thanks">Backup slides</div>
+  <div class="rule"></div>
+  <div class="who">Komdigi fact-check topics &middot; the policy timeline<br>Brandwatch query &middot; pre-processing &middot; fact-check speed &middot; detection pipeline &middot; detector models &middot; reach sample<br>AI-labelled post topics &middot; named accounts &middot; reply chains<br>References</div>
+  <aside class="notes">Backup slides for questions. Each one carries the detail behind a main slide.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Background · reported fact checks · Komdigi only</p>
+  <h2>After ChatGPT, political claims doubled to 29% of Komdigi's reported fact checks and scams grew to 37%</h2>
+  <div class="row center">
+    <div class="panel"><img class="chart" src="$chart_topics" alt="Share of Komdigi's reported fact checks per topic before and after December 2022, coloured by insight: politicians and elections 15% to 29% (politics); fake registration links 10% to 17%, impersonated official accounts 7% to 14%, fake job vacancies 3% to 6% (scams); COVID and health 14% to 6%; other topics in grey"></div>
+    <div class="reads">
+      <div class="read"><b>15% → 29%</b><span>of Komdigi's reported fact checks are about politicians and elections</span></div>
+      <div class="read warn"><b>20% → 37%</b><span>are scams: fake registration links, impersonated official accounts, fake job vacancies</span></div>
+      <div class="read green"><b>14% → 6%</b><span>are about COVID and health, as the pandemic ended</span></div>
+    </div>
+  </div>
+  <p class="caveat">Source: every Komdigi hoax clarification item, Jan 2019 to Nov 2026.</p>
+  <aside class="notes">Komdigi only, because it is the one archive that covers both periods fully; the Google queries are not used here. Colour = insight: blue politics, amber scams, green COVID, grey the rest. The shift follows elections and scams, not AI. Footnote detail: All Komdigi items, no search query. Before means Jan 2019 to Nov 2022 (10,393 items) and after means Dec 2022 to Nov 2026 (6,774 items). We grouped the claim titles into 8 topics with IndoBERT and named each topic after reading examples.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Background · the policy</p>
+  <h2>Indonesia answers hoaxes with criminal law and fact checks; for AI content it has a voluntary circular and a label still in study</h2>
+  <div class="timeline">
+    <div><b>2008</b>UU ITE criminalises false information</div>
+    <div><b>2016</b>UU ITE amended</div>
+    <div><b>2018</b>Komdigi starts its hoax clarification archive (17,180 reported fact checks so far)</div>
+    <div><b>2023</b>Circular 9/2023 on AI ethics: voluntary</div>
+    <div><b>2024</b>UU ITE amended again</div>
+    <div class="next"><b>Oct 2026</b>Ministerial regulation on AI labels in study, not in force</div>
+  </div>
+  <div class="row">
+    <div class="panel" style="flex:0 0 340px">
+      <img class="photo" src="$komdigi_speech" alt="Deputy Minister Nezar Patria speaking at Konvensi Humas Indonesia 2026 in Surakarta">
+      <div class="figcap">Deputy Minister Nezar Patria, Konvensi Humas Indonesia, Surakarta, 17 Oct 2026 (Komdigi)</div>
+    </div>
+    <div class="panel">
+      <p class="quote">&quot;Komdigi sedang mengkaji itu untuk membuat peraturan menteri agar setiap perusahaan pengembang AI itu bisa memberikan label tentang otentisitas &#8230; produk digital media yang dihasilkan.&quot;</p>
+      <div class="read warn"><b>Developers label</b><span>The planned duty falls on AI developers; nothing yet on the accounts and platforms that spread unlabelled content</span></div>
+    </div>
+  </div>
+  <p class="caveat">Source: Komdigi press release 217/HM-KKD/10/2026, 17 Oct 2026.</p>
+  <aside class="notes">The toolkit was built for text hoaxes and acts after the fact: prosecution and fact checks. The only AI-specific instrument is voluntary, and the label is still a study. Nezar also cited the National AI Roadmap 2026 to 2029, drafted with more than 400 institutions. Footnote detail: The quote comes from Komdigi press release 217/HM-KKD/10/2026, 17 Oct 2026. We still need to check the UU ITE and Circular 9/2023 citations. A filled dot means the rule is in force, and an open dot means it is still being studied.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Data collection and processing · query</p>
+  <h2>#IndonesiaGelap drew 214,286 posts a day, so we narrowed Brandwatch to 56 terms across five DPR&#8209;wave storylines</h2>
+  <div class="row center">
+    <div class="panel" style="flex:0 0 520px">
+      <img class="chart" src="$chart_movement_volume" alt="Average posts per day: #BlackLivesMatter 485,714 (3.4 million posts in 7 days), #IndonesiaGelap 214,286 (3 million posts in 14 days), #KawalPutusanMK 184,812 (1.29 million posts)">
+    </div>
+    <svg class="divider" width="56" height="360" viewBox="0 0 56 360" aria-hidden="true">
+      <line x1="28" y1="0" x2="28" y2="360" stroke="#6B7280" stroke-width="2"/>
+      <circle cx="28" cy="180" r="22" fill="#4FC3F7"/>
+      <polyline points="22,168 34,180 22,192" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="queries panel">
+      <p class="qhead">Example queries, not the full list</p>
+      <p><b>1. DPR members' tone-deaf statements</b> (10 terms)<br><code>"Ahmad Sahroni" AND (DPR OR demo OR tolol)</code><br><code>"tunjangan DPR" AND (demo OR rakyat)</code></p>
+      <p><b>2. Affan Kurniawan's death</b> (10 terms)<br><code>"Affan" AND "Brimob" AND "dilindas"</code><br><code>#JusticeForAffan</code></p>
+      <p><b>3. Looting of officials' homes</b> (13 terms)<br><code>"Sri Mulyani" AND (dijarah OR penjarahan)</code></p>
+      <p><b>4. Recycled and hoax protest content</b> (14 terms)<br><code>"video lama" AND (demo OR demonstrasi)</code><br><code>"sniper" AND (Petamburan OR demo)</code></p>
+      <p><b>5. "Bubarkan DPR"</b> (9 terms)<br><code>"bubarkan DPR" AND "25 Agustus"</code></p>
+    </div>
+  </div>
+  <p class="caveat">Source: movement volumes from our earlier comparison.</p>
+  <aside class="notes">The movement is too large to take whole, so we query the five storylines of the August 2025 wave. Group 4 targets hoax and recycled content directly. Footnote detail: The movement volumes come from our earlier comparison, and we still need to confirm their source and periods. The #KawalPutusanMK numbers only add up over 7 days, not 14.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Data collection and processing · pre-processing (photos and text)</p>
+  <h2>Pre&#8209;processing turns each post into one searchable text, so claims inside the 85% of photos that carry text reach the hoax matcher</h2>
+  <div class="steps">
+    <div class="step"><small>1 · Download photos</small>
+      <div class="vis"><div class="vislabel">18,398 photo posts</div><div class="bar100"><i style="width:90%;background:var(--accent)">90%</i><i style="width:10%;background:var(--amber)"></i></div><div class="vislabel"><i style="background:var(--accent)"></i>still on X: 16,658<br><i style="background:var(--amber)"></i>removed by X: 1,699</div></div>
+      <b>16,658</b><span>photos downloaded and read</span></div>
+    <div class="step"><small>2 · Normalise text</small>
+      <div class="vis"><div class="mono">@budi gk bisa liat dpr nya, cek https://t.co/abc yg ini</div><div class="plus">&#8595;</div><div class="mono after"><em>@USER</em> <em>enggak</em> bisa <em>lihat</em> dpr nya, cek <em>HTTPURL</em> <em>yang</em> ini</div></div>
+      <b>48.5%</b><span>of posts have slang replaced; links and mentions masked (made-up example)</span></div>
+    <div class="step"><small>3 · Read text in photos</small>
+      <div class="vis"><img src="$photo_hoax_salary" alt="Photo with the text: KEREN!! Ternyata Gaji DPR Indonesia Nomer 4 Terbesar Di Dunia, Kalahkan Amerika"></div>
+      <b>84.7%</b><span>of photos carry readable text, like this poster on DPR salaries</span></div>
+    <div class="step"><small>4 · Fingerprint photos</small>
+      <div class="vis"><img src="$photo_kompas" alt="Kompas news card: police chief apologises over the Brimob vehicle"></div>
+      <b>2,227</b><span>posts carry this one image; 68% of photo posts reuse an image</span></div>
+    <div class="step"><small>5 · One document per post</small>
+      <div class="vis"><div class="mono">Post: "Hukum mati lah, nyawa dibayar nyawa!!"</div><div class="plus">+</div><div class="mono">Photo text: "KAPOLRI minta maaf ... rantis Brimob lindas ojol"</div><div class="plus">=</div><div class="mono after">one document</div></div>
+      <b>35.5%</b><span>of 46,966 photo and text posts gain text read from a photo</span></div>
+  </div>
+  <p class="caveat">Sources: Florence-2-large reads the photo text; slang list from Salsabila et al. (2018).</p>
+  <aside class="notes">So what: without step 3 the matcher would read only the post text, and a poster like step 3's would look like a post with no claim. Step 4 shows how much sharing is the same image: the Kompas card in step 4 sits in 2,227 posts. Step 5: the angry post only makes sense with the headline read from its photo. Footnote detail: We leave videos out for now, since only 309 of 4,762 video posts came with a media link and all of them are thumbnails. Florence-2-large reads the photo text, the slang list comes from Salsabila et al. (2018), and a perceptual hash fingerprints each photo.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · fact-check speed</p>
+  <h2>Where we could trace a claim to its first X post, fact&#8209;checkers published 2 to 5 days later; one claim was checked before it reached X</h2>
+  <img class="chart" src="$chart_fact_check_speed" style="width:auto;height:440px" alt="Eleven protest claims, earliest first X post at the top. Fact checks followed 2 to 5 days after the first X post: 25 Agustus demo pembubaran DPR 2 days, Pasha Ungu 2, Jakarta Membara 5, Sahroni Bandung house 2, Sahroni safe money 3, item at Sahroni house 5, 10 Brimob 3, Emil Dardak residence 4, Sahroni fainted 2, Sahroni flashdisk 2. PBB Sidang Darurat was checked 2 Sep, a day before its first X post on 3 Sep">
+  <p class="caveat">Sources: our X export; Komdigi, TurnBackHoax and AFP fact checks.</p>
+  <aside class="notes">Answers how fast fact-checkers followed the claims, for the ones we could trace by hand. Eleven claims, so read the range (2 to 5 days), not an average. The export only holds what the Brandwatch query matched, so the first post we see is not necessarily the claim's origin. Footnote detail: The first X post is the earliest post in our export that matches a search written for that claim, with posts debunking it left out, and we read it to confirm it is about the claim (the 10 Brimob post questions the claim, and the Pasha Ungu and flashdisk posts are news items asking whether it is true). The first fact check is the earliest of Komdigi, TurnBackHoax and AFP. Four example claims have no post about them in our export, only debunks or nothing: Tentara Jepang dan Australia Ikut Jaga Demonstrasi, Video Ahmad Sahroni Ditangkap Polisi Spanyol, Ahmad Sahroni Ditangkap saat Pulang dari Singapura and Video Warga Surabaya ke Jakarta. A claim may have started earlier or on another platform.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · detection pipeline</p>
+  <h2>Two of three detectors must agree for a post to count as AI&#8209;made, giving 2,072 posts (4.4%) although single detectors flag 0.1% to 56%</h2>
+  <svg class="flowsvg" viewBox="0 0 1150 370" width="1152" height="371" style="margin-top:36px" aria-label="AI detection pipeline: each content type goes to its own detectors or reply judges, their votes combine, and the combination decides the label">
+    <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280" stroke="none"/></marker></defs>
+    <rect class="box key" x="0" y="135" width="150" height="100" rx="8"/>
+    <text x="14" y="163">Photo and text</text><text x="14" y="181">posts</text><text class="big" x="14" y="211">46,966</text><text x="14" y="227" style="font-size:12px">videos left out</text>
+    <path d="M150,185 C169,185 169,55 188,55" marker-end="url(#arrowhead)"/>
+    <path d="M150,185 C169,185 169,185 188,185" marker-end="url(#arrowhead)"/>
+    <path d="M150,185 C169,185 169,315 188,315" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="190" y="27" width="140" height="56" rx="6"/><text x="202" y="51">Text posts</text><text x="202" y="71">19,490 scored</text>
+    <rect class="box" x="190" y="157" width="140" height="56" rx="6"/><text x="202" y="181">Photo posts</text><text x="202" y="201">10,917 scored</text>
+    <rect class="box" x="190" y="287" width="140" height="56" rx="6"/><text x="202" y="311">Replies to</text><text x="202" y="331">the post</text>
+    <path d="M330,55 C349,55 349,20 368,20" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="5" width="200" height="30" rx="5"/><text x="380" y="25" style="font-size:12.5px">XLM-RoBERTa</text><text x="560" y="25" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">9.6%</text>
+    <path d="M570,20 C629,20 629,55 688,55" marker-end="url(#arrowhead)"/>
+    <path d="M330,55 C349,55 349,55 368,55" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="40" width="200" height="30" rx="5"/><text x="380" y="60" style="font-size:12.5px">IndoBERT</text><text x="560" y="60" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">0.1%</text>
+    <path d="M570,55 C629,55 629,55 688,55" marker-end="url(#arrowhead)"/>
+    <path d="M330,55 C349,55 349,90 368,90" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="75" width="200" height="30" rx="5"/><text x="380" y="95" style="font-size:12.5px">mmBERT</text><text x="560" y="95" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">48.7%</text>
+    <path d="M570,90 C629,90 629,55 688,55" marker-end="url(#arrowhead)"/>
+    <path d="M330,185 C349,185 349,150 368,150" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="135" width="200" height="30" rx="5"/><text x="380" y="155" style="font-size:12.5px">Comm. Forensics</text><text x="560" y="155" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">0.8%</text>
+    <path d="M570,150 C629,150 629,185 688,185" marker-end="url(#arrowhead)"/>
+    <path d="M330,185 C349,185 349,185 368,185" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="170" width="200" height="30" rx="5"/><text x="380" y="190" style="font-size:12.5px">OpenFake</text><text x="560" y="190" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">10.2%</text>
+    <path d="M570,185 C629,185 629,185 688,185" marker-end="url(#arrowhead)"/>
+    <path d="M330,185 C349,185 349,220 368,220" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="205" width="200" height="30" rx="5"/><text x="380" y="225" style="font-size:12.5px">ConvNeXt</text><text x="560" y="225" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">56.3%</text>
+    <path d="M570,220 C629,220 629,185 688,185" marker-end="url(#arrowhead)"/>
+    <path d="M330,315 C349,315 349,297 368,297" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="282" width="200" height="30" rx="5"/><text x="380" y="302" style="font-size:12.5px">Grok's reply</text><text x="560" y="302" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">12 posts</text>
+    <path d="M570,297 C629,297 629,315 688,315" marker-end="url(#arrowhead)"/>
+    <path d="M330,315 C349,315 349,333 368,333" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="370" y="318" width="200" height="30" rx="5"/><text x="380" y="338" style="font-size:12.5px">Community replies</text><text x="560" y="338" text-anchor="end" style="font-size:15px;font-weight:700;fill:#fff">136 posts</text>
+    <path d="M570,333 C629,333 629,315 688,315" marker-end="url(#arrowhead)"/>
+    <rect class="box" x="690" y="27" width="190" height="56" rx="6"/><text x="702" y="49" style="font-size:12px">2 of 3 vote AI</text><text class="vote" x="702" y="73">1,357 (7.0%)</text>
+    <rect class="box" x="690" y="157" width="190" height="56" rx="6"/><text x="702" y="179" style="font-size:12px">2 of 3 vote AI</text><text class="vote" x="702" y="203">724 (6.6%)</text>
+    <rect class="box" x="690" y="287" width="190" height="56" rx="6"/><text x="702" y="309" style="font-size:12px">Reply verdict</text><text class="vote" x="702" y="333">8 AI, 140 real</text>
+    <rect x="944" y="4" width="206" height="362" rx="10" style="fill:rgba(0,0,0,0.92);stroke:#6b7280;stroke-width:1"/>
+    <line x1="912" y1="10" x2="912" y2="360" style="stroke:#6B7280;stroke-width:2"/>
+    <circle cx="912" cy="185" r="12" style="fill:#4FC3F7;stroke:none"/>
+    <polyline points="908,178 915,185 908,192" style="fill:none;stroke:#000;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"/>
+    <rect class="box" x="956" y="20" width="186" height="76" rx="6" style="stroke:#ffb74d"/><text x="968" y="40" style="font-size:12px">AI-made</text><text class="vote" x="968" y="64">2,072 (4.4%)</text><text class="note" x="968" y="86" style="font-size:11px">Every available signal says AI</text>
+    <rect class="box" x="956" y="150" width="186" height="76" rx="6" style="stroke:#4fc3f7"/><text x="968" y="170" style="font-size:12px">Authentic</text><text class="vote" x="968" y="194" style="fill:#4fc3f7">28,361 (60.4%)</text><text class="note" x="968" y="216" style="font-size:11px">The detectors say real</text>
+    <rect class="box" x="956" y="280" width="186" height="76" rx="6" style="stroke:#f06292"/><text x="968" y="300" style="font-size:12px">Uncertain</text><text class="vote" x="968" y="324" style="fill:#f06292">16,533 (35.2%)</text><text class="note" x="968" y="346" style="font-size:11px">Mostly replies, never scored</text>
+  </svg>
+  <aside class="notes">Read left to right. Each post goes to the three detectors for its content type, each detector votes AI or real, and two votes decide. Replies add a second signal only where someone says whether the post is AI. Grok's verdict counts first; without it, the majority of community replies counts. That happens for 148 posts (136 community, 12 Grok). Because IndoBERT almost never votes AI and mmBERT votes AI on half the posts, XLM-RoBERTa mostly breaks the tie for text. Next step: test the detectors on content whose origin we know, starting with the fact-checked AI cases, without hand-coding.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · detector models</p>
+  <h2>Single detectors disagree widely on the same posts, so the AI&#8209;made label rests on which two agree</h2>
+  <div class="card" style="width:1152px;padding:10px 20px">
+    <table>
+      <tr><th style="width:9%">Signal</th><th style="width:16%">Model</th><th style="width:40%">Hugging Face checkpoint</th><th style="width:10%">Flags as AI</th><th>Note</th></tr>
+      <tr><td>Text</td><td>XLM-RoBERTa</td><td>bibbbu/multilingual-ai-human-detector_xlm-roberta-base</td><td class="num">9.6%</td><td>Mostly breaks the tie between the other two</td></tr>
+      <tr><td>Text</td><td>IndoBERT</td><td>PlatinaSB/indobert-ai-text-classification</td><td class="num">0.1%</td><td>Almost never votes AI</td></tr>
+      <tr><td>Text</td><td>mmBERT</td><td>aliissa824/german-academic-ai-text-mmbert-small</td><td class="num">48.7%</td><td class="gap">Trained on German academic text</td></tr>
+      <tr><td>Photo</td><td>Community Forensics</td><td>buildborderless/CommunityForensics-DeepfakeDet-ViT</td><td class="num">0.8%</td><td>Rarely votes AI</td></tr>
+      <tr><td>Photo</td><td>OpenFake</td><td>bendavidsteel/openfake-swinv2-base</td><td class="num">10.2%</td><td>Over-flags screenshots and posters</td></tr>
+      <tr><td>Photo</td><td>ConvNeXt</td><td>mkk1135/ai-image-detector</td><td class="num">56.3%</td><td class="gap">Flags more than half the photos</td></tr>
+      <tr><td>Replies</td><td>Reply stance</td><td>MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7</td><td class="num">8 of 148</td><td>Reads whether a reply calls the post AI; Grok's reply counts first, else the community majority</td></tr>
+    </table>
+  </div>
+  <p class="caveat">Sources: the Hugging Face checkpoints listed; scores on our X export.</p>
+  <aside class="notes">Detail behind the AI detection slide. Same posts, 0.1% to 56% flagged depending on the model, so a single detector would make the AI share anything we like; the 2-of-3 vote is the conservative choice, and the next step is to test these models on content whose origin we know. Footnote detail: Each percentage is the share of scored posts (19,490 text, 10,917 photo) that one model flags as AI on its own, at probability 0.5 or more. None of these models has been tested on Indonesian social media posts.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · captions and photos</p>
+  <h2>The 10,917 photo posts were already part of the 30,407 scored posts</h2>
+  <div class="row">
+    <div class="caption-summary">
+      <div class="read"><b>One detector type per post</b><span>The original pass scored 19,490 posts on text and 10,917 on photos. The caption pass added scores, not posts.</span></div>
+      <div class="caption-matrix">
+        <p>Paired flags for the same 10,917 photo posts</p>
+        <table aria-label="Caption and photo detector flags">
+          <thead><tr><th scope="col">Caption</th><th scope="col">Photo flagged</th><th scope="col">Photo not flagged</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Flagged</th><td class="both">65</td><td>997</td></tr>
+            <tr><th scope="row">Not flagged</th><td>659</td><td>9,196</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="read warn"><b>Flags are not verdicts</b><span>A flag takes two of three AI votes. We scored written captions without OCR and kept the original labels.</span></div>
+    </div>
+    <div class="cards caption-examples">
+      <div class="card">
+        <h3>Caption flagged, photo not flagged</h3>
+        <img src="$photo_caption_flag_example" alt="Kompas news image attached to the post, showing Eko Patrio and an apology headline">
+        <p>&quot;TUNJANGAN UNTUK ANGGOTA DPR HARUS DITINJAU ULANG.&quot;</p>
+        <p class="gloss">The caption calls for a review of lawmakers' allowances.</p>
+        <p class="sample-votes">AI votes: caption 2/3 · photo 0/3</p>
+      </div>
+      <div class="card">
+        <h3>Photo flagged, caption not flagged</h3>
+        <img src="$photo_image_flag_example" alt="Illustration of the French Revolution attached to the post">
+        <p>&quot;Makan Kue&quot; dan Tunjangan DPR: Ketika Elite Terputus dari Rakyat.</p>
+        <p class="gloss">The caption compares lawmakers' allowances to &quot;let them eat cake.&quot;</p>
+        <p class="sample-votes">AI votes: caption 0/3 · photo 2/3</p>
+      </div>
+    </div>
+  </div>
+  <p class="caveat">Sources: X export via Brandwatch; original photo-detector scores and separate caption-detector scores.</p>
+  <aside class="notes">The 10,917 photo posts are a subset of all 30,407 scored posts, not a subset of the 19,490 originally scored on text. The original pipeline expected one detector result per post ID and routed each original or quote to one detector type. A post with a retrievable photo went to the image models, even if it had written text. A post whose media was unavailable could be scored on text instead. The separate pass scored the normalized written text of all 10,917 photo posts using the same three text detectors, without OCR. A model votes at 0.5 or higher. The photo counts use scores before reply verdicts. Examples are posts 1959787041333600304 and 1960241645540266323, shown to illustrate detector disagreement, not to assert AI use.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · reach sample</p>
+  <h2>The reach comparison rests on 22 hand&#8209;coded posts, too few to say AI&#8209;made posts spread further</h2>
+  <div class="rsample">
+    <div class="rfunnel">
+      <div><b>612</b><span>posts the pipeline labelled AI-made and similar to a fact-checked claim, 8 Aug to 26 Oct 2025</span></div>
+      <div><b>74</b><span>coded by hand so far, 8 Aug to 5 Sep</span></div>
+      <div><b>22</b><span>compared: 5 coded hoax, not AI, and 17 coded AI&#8209;made</span></div>
+      <p><b>Left out of the 74</b>37 coded non-AI and not a hoax. 15 AI&#8209;made: 6 with no fact-check match found, 5 out of scope, 3 with monetisation not coded, 1 spam.</p>
+    </div>
+    <div class="card rtable">
+      <table>
+        <tr><th>#</th><th>Label</th><th class="num">Reach</th><th class="num">Followers</th><th class="num">Likes, reposts, replies</th><th>Claim</th><th>Copy</th></tr>
+        <tr><td class="num">1</td><td>Not AI</td><td class="num">5,617</td><td class="num">3,134</td><td class="num">10</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">2</td><td>Not AI</td><td class="num">5,030</td><td class="num">916</td><td class="num">42</td><td>asserts</td><td>image of #1</td></tr>
+        <tr><td class="num">3</td><td>Not AI</td><td class="num">4,192</td><td class="num">1,378</td><td class="num">13</td><td>asserts</td><td>text of #2</td></tr>
+        <tr><td class="num">4</td><td>Not AI</td><td class="num">0</td><td class="num">560</td><td class="num">3</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">5</td><td>Not AI</td><td class="num">0</td><td class="num">12</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">6</td><td>AI-made</td><td class="num">8,186</td><td class="num">3,773</td><td class="num">103</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">7</td><td>AI-made</td><td class="num">7,746</td><td class="num">147</td><td class="num">49</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">8</td><td>AI-made</td><td class="num">5,805</td><td class="num">4,103</td><td class="num">43</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">9</td><td>AI-made</td><td class="num">2,978</td><td class="num">4,865</td><td class="num">3</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">10</td><td>AI-made</td><td class="num">1,574</td><td class="num">29</td><td class="num">5</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">11</td><td>AI-made</td><td class="num">1,166</td><td class="num">1,978</td><td class="num">1</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">12</td><td>AI-made</td><td class="num">333</td><td class="num">255</td><td class="num">3</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">13</td><td>AI-made</td><td class="num">0</td><td class="num">25</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">14</td><td>AI-made</td><td class="num">0</td><td class="num">242</td><td class="num">0</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">15</td><td>AI-made</td><td class="num">0</td><td class="num">131</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">16</td><td>AI-made</td><td class="num">0</td><td class="num">5</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">17</td><td>AI-made</td><td class="num">0</td><td class="num">207</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">18</td><td>AI-made</td><td class="num">0</td><td class="num">29</td><td class="num">8</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">19</td><td>AI-made</td><td class="num">0</td><td class="num">5</td><td class="num">0</td><td>asserts</td><td></td></tr>
+        <tr><td class="num">20</td><td>AI-made</td><td class="num">0</td><td class="num">46</td><td class="num">1</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">21</td><td>AI-made</td><td class="num">0</td><td class="num">42</td><td class="num">0</td><td>no claim</td><td></td></tr>
+        <tr><td class="num">22</td><td>AI-made</td><td class="num">0</td><td class="num">44</td><td class="num">0</td><td>no claim</td><td></td></tr>
+      </table>
+    </div>
+    <div class="rnotes">
+      <p><b>Reach</b>Brandwatch's estimate of how many people may have seen a post. A zero is not proof that no one saw it, since 3 of the 12 zero-reach posts have likes or reposts.</p>
+      <p><b>AI-made</b>A fact check says so, the poster says so, a visible generator watermark or platform AI label, or a SynthID detection. Detector scores and Grok replies do not count. The sheet does not yet record which of these each label rests on.</p>
+      <p><b>Hoax</b>No post has a fact-check verdict yet, and 7 AI&#8209;made posts make no claim.</p>
+      <p><b>Account</b>None of the 22 accounts is verified. Posts with reach come from accounts with a median of 1,678 followers, zero-reach posts from 43.</p>
+      <p><b>Copying</b>#2 reuses #1's image from another account, and #3 posts #2's text.</p>
+    </div>
+  </div>
+  <p class="caveat">Sources: our hand coding of the pipeline's AI-made and hoax-like posts; Brandwatch export and Brandwatch (2026) on reach estimates.</p>
+  <aside class="notes">Backup for the reach slide. The 612 are the pipeline's review queue (walkthrough slide 34): every one was labelled AI-made by the detector vote and matched to a fact-checked claim by the similarity matcher, so all 22 here, including the 5 coded hoax, not AI, were detector-AI. Of the 74 coded so far, coders confirmed AI for 32 and found the content not AI-made for 42, a first rough check of detector precision on this stratum. Five posts against seventeen is too few for a statistical test, so slide 7 only describes them. Account size looks like a stronger driver of reach than how the content was made: the posts with reach come from much larger accounts. Brandwatch describes reach as an estimate of how many people may have seen a post; in its Listen product the X estimate is views times a de-duplication factor, and our export has no views, so a zero reach means Brandwatch found no audience to estimate, not that no one saw the post.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · AI topics</p>
+  <h2>Half of AI&#8209;labelled posts name the DPR, and all 15 of their most common words also appear in protest fact checks</h2>
+  <div class="row center">
+    <div class="panel" style="flex:0 0 640px">
+      <img class="chart" src="$chart_ai_top_words" alt="Share of the 2,072 AI-labelled posts using each word: dpr 51%, affan 29%, anggota 27%, kurniawan 25%, rakyat 24%, demo 18%, indonesia 18%, sahroni 17%, rumah 17%, jakarta 15%, tunjangan 15%, ojol 14%, brimob 14%, ahmad 14%, aksi 13%">
+    </div>
+    <div class="panel examples">
+      <figure><img src="$photo_ai_poster" alt="Illustrated poster: Bubarkan DPR, demo serentak 25 Agustus 2025"><figcaption><b>Invitation</b> to the 25 Aug protest</figcaption></figure>
+      <figure><img src="$photo_ai_cartoon" alt="Cartoon of a police officer: if members are fired, fire the chief too"><figcaption><b>Defaming</b> police leadership</figcaption></figure>
+    </div>
+  </div>
+  <p class="caveat">Source: the 2,072 AI-labelled posts in our X export.</p>
+  <aside class="notes">The AI-labelled posts are about the same DPR allowance, Affan Kurniawan and looting story as the protest hoaxes fact-checkers reported. Every one of the 15 words also appears in protest fact-check titles. Example images: a protest invitation poster and a cartoon that defames police leadership. If asked how many are hoaxes: we do not know yet. The text-matching tool tags 604 of the 2,072 as close to a fact-checked claim, but it pairs posts with unrelated claims, so a hoax share needs a labelled sample. Footnote detail: Each bar is the share of the 2,072 AI-labelled posts that use the word in the post or in the text read from its photo, after removing common words, links and mentions. A post gets the AI label when two of three detectors agree, and we have not validated that label.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · top accounts</p>
+  <h2>Each of the 9 buzzer&#8209;flagged bridges replies to or quotes 5 to 8 of the most&#8209;replied accounts, which reply to none of them</h2>
+  <img class="chart" src="$chart_accounts_top_network" style="width:auto;height:440px;margin:0 auto" alt="Network of the 22 named accounts: the 10 most-replied accounts on an outer ring (kompascom largest, then detikcom, txtdrimedia, indopopbase, tempodotco and others) and the buzzer-flagged bridges plus grok on an inner ring. Pink lines from each of the 9 buzzer-flagged accounts run to 5 to 8 of the outer accounts; 139 other accounts tied to 3 or more of them are dots">
+  <p class="caveat">Source: replies and quotes in our X export, 1 Aug to 31 Oct 2025.</p>
+  <aside class="notes">This zooms into the accounts behind the account-flow slide's numbers (full list in accounts_top_receivers_and_bridges.txt). The most-replied accounts are news outlets and public figures, led by kompascom with 17.7% of all replies and quotes. Among the named accounts, only the 9 buzzer-flagged bridges and grok reply to or quote the others; the big accounts reply to none of them. Each buzzer-flagged bridge hits 5 to 8 of the top accounts, which is what makes them bridges between otherwise separate reply groups. The buzzer label is automated, so these handles are leads to check against posting history, not accounts we call coordinated. Footnote detail: Named: the 10 accounts that receive the most replies and quotes and the 20 strongest bridges, 22 accounts in all, sized by replies and quotes received. Bright lines are replies and quotes among them, coloured by sender; dots are 139 other accounts tied to 3 or more of them. Account types are automated labels, not verified. X export, 1 Aug to 31 Oct 2025.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · Findings · RQ1 · reply chains</p>
+  <h2>Only 98 of the 304 traceable replies to replies are two people talking; the rest are self&#8209;threads and Grok chats</h2>
+  <div class="funnel"><div><b>16,673</b><span>replies in our export</span></div>$icon_chevron_right<div><b>1,295</b><span>have their parent in the export; 15,299 point to posts outside it</span></div>$icon_chevron_right<div class="ai"><b>304</b><span>answer another reply, a lower bound since most parents are missing</span></div></div>
+  <div class="threads">
+    <div class="thread"><h3>139 replies: one account threading its own posts</h3>
+      <div class="bub d0"><small>Post · news account, verified · 1 Sep 12:04</small><p>&quot;Menteri Keuangan, Sri Mulyani Indrawati, akhirnya buka suara setelah rumahnya dijarah...&quot;</p><i>Sri Mulyani speaks after her house is looted</i></div>
+      <div class="bub d1"><small>Reply · same account · 12:04</small><p>&quot;Melalui unggahan di media sosial, ia menyampaikan terima kasih atas simpati...&quot;</p><i>She thanks people for their sympathy</i></div>
+      <div class="bub d2"><small>Reply to the reply · same account · 12:04</small><p>&quot;Sri Mulyani mengatakan bahwa perjuangan membangun Indonesia adalah tugas yang berat...&quot;</p><i>Building Indonesia is hard work, she says</i></div>
+    </div>
+    <div class="thread"><h3>67 replies: a conversation with Grok</h3>
+      <div class="bub d0"><small>Post · account A · 2 Sep 14:16</small><p>&quot;@grok coba telusuri semua data ajakan dan aksi demonstrasi dari tanggal 21 agustus 2025... temukan siapa dalang&quot;</p><i>Trace every protest call since 21 August and find who is behind it</i></div>
+      <div class="bub d1"><small>Reply · Grok · 14:17</small><p>&quot;Berdasarkan pencarian data dari 21 Agustus 2025, ajakan demo bermula dari postingan X seperti [dua akun]...&quot;</p><i>Grok names two accounts it says started the calls</i></div>
+      <div class="bub d2"><small>Reply to the reply · account A · 14:30</small><p>&quot;Coba ditarik lagi lebih jauh, jangan dibatasi tanggal 21 Agustus...&quot;</p><i>Go further back than 21 August</i></div>
+    </div>
+    <div class="thread"><h3>98 replies: two different people</h3>
+      <div class="bub d0"><small>Post · local news account, verified · 28 Aug 22:39</small><p>&quot;R.I.P AFFAN KURNIAWAN. Seorang ojol yang tertabrak dan terlindas mobil brimob...&quot;</p><i>Mourns Affan, run over by a Brimob vehicle</i></div>
+      <div class="bub d1"><small>Reply · account B · 22:53</small><p>&quot;Hoax itu, nama ojol yang kelindas mobil brimob bernama [nama lain] bukan affan kurniawan...&quot;</p><i>Calls it a hoax and says the driver is someone else, alive</i></div>
+      <div class="bub d2"><small>Reply to the reply · account C · 23:35</small><p>&quot;Keluarga Affan (ojol yg meninggal dunia dilindas brimob) sudah datang ke Rumah Sakit&quot;</p><i>Answers that Affan's family has come to the hospital</i></div>
+    </div>
+  </div>
+  <p class="caveat">Source: reply links in our X export, 1 Aug to 31 Oct 2025; account names masked.</p>
+  <aside class="notes">Answers how much of the reply network is people replying to replies. Only replies whose parent is in our export can be classified: 304 of the 1,295 answer another reply, and of those 139 are one account threading its own posts, 67 are conversations with Grok, and 98 are two different people. We follow each reply to its parent and on up while that parent is itself a reply in our export, keeping a list of posts already visited so a loop stops the walk; we found none, and the longest chain is 17 replies. For the 15,299 replies whose parent we never captured, the share is unknown, and counting leading @handles does not settle it (it catches 39% of known replies to replies and flags 8% of replies to original posts). Slide 8 counts a reply to a reply like any other reply, as a tie from the replier to the account they answer. The third example is a reply calling Affan's death a hoax, answered by another account.</aside>
+</section>
+
+<section class="slide backup">
+  <p class="label">Backup · References</p>
+  <h2>References for the literature slide</h2>
+  <ul class="refs">
+    <li>Boediman, E. P. (2025). Exploring the impact of deepfake technology on public trust and media manipulation: A scoping review. <i>Jurnal Komunikasi</i>, 19(2), 313–334. https://doi.org/10.20885/komunikasi.vol19.iss2.art8</li>
+    <li>Chrysidis, Z., Papadopoulos, S.-I., &amp; Papadopoulos, S. (2026). The synthetic media shift: Tracking the rise, virality, and detectability of AI-generated multimodal misinformation. <i>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops</i>. https://arxiv.org/abs/2604.15372</li>
+    <li>Drolsbach, C., Demirel, E., &amp; Pröllochs, N. (2025). Characterizing AI-generated misinformation on social media. <i>arXiv preprint</i> arXiv:2505.10266. https://arxiv.org/abs/2505.10266</li>
+    <li>Guo, S., Zhong, Y., &amp; Hu, X. (2025). People are more susceptible to misinformation with realistic AI-synthesized images that provide strong evidence to headlines. <i>Harvard Kennedy School Misinformation Review</i>, 6(6). https://doi.org/10.37016/mr-2020-189</li>
+    <li>Muhtadi, B., &amp; Wihardja, M. M. (2024). Deepfakes and selective belief: How partisanship affects voters' exposure and susceptibility to deepfake content. <i>ISEAS Perspective</i>, 2024/58. ISEAS – Yusof Ishak Institute. https://www.iseas.edu.sg/wp-content/uploads/2024/06/ISEAS_Perspective_2024_58.pdf</li>
+    <li>Subekti, D., Yusuf, M., Saadah, M., &amp; Wahid, M. (2025). Social media and disinformation for candidates: The evidence in the 2024 Indonesian presidential election. <i>Frontiers in Political Science</i>, 7. https://doi.org/10.3389/fpos.2025.1625535</li>
+    <li>Vosoughi, S., Roy, D., &amp; Aral, S. (2018). The spread of true and false news online. <i>Science</i>, 359(6380), 1146–1151. https://doi.org/10.1126/science.aap9559</li>
+  </ul>
+  <aside class="notes">Every reference was checked against its publisher page or Crossref. Muhtadi and Wihardja (2024) is a policy paper based on a two-wave national panel survey, and Drolsbach et al. (2025) is a preprint; the rest are peer-reviewed.</aside>
+</section>
+
+</div></div>
+<script>
+(() => {
+  const deck = document.getElementById("deck");
+  const nav = document.getElementById("nav");
+  const slides = [...deck.querySelectorAll(".slide")];
+  slides.forEach((slide, index) => {
+    const counter = document.createElement("div");
+    counter.className = "counter";
+    counter.textContent = `$${index + 1}`;
+    slide.appendChild(counter);
+  });
+  const clamp = (n) => Math.max(0, Math.min(slides.length - 1, n));
+  const sections = [...new Set(slides.map((slide) => slide.dataset.section).filter(Boolean))];
+  const tabs = sections.map((name) => {
+    const tab = document.createElement("a");
+    tab.textContent = name;
+    tab.addEventListener("click", (event) => {
+      event.stopPropagation();
+      show(slides.findIndex((slide) => slide.dataset.section === name));
+    });
+    nav.appendChild(tab);
+    return tab;
+  });
+  let current = clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  function show(n) {
+    current = clamp(n);
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    const section = slides[current].dataset.section;
+    nav.hidden = !section;
+    tabs.forEach((tab, i) => tab.classList.toggle("active", sections[i] === section));
+    history.replaceState(null, "", `#$${current + 1}`);
+  }
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    deck.style.transform = `scale($${scale})`;
+  }
+  addEventListener("keydown", (event) => {
+    if (["ArrowRight", "PageDown", " "].includes(event.key)) show(current + 1);
+    else if (["ArrowLeft", "PageUp"].includes(event.key)) show(current - 1);
+    else if (event.key === "Home") show(0);
+    else if (event.key === "End") show(slides.length - 1);
+    else if (event.key === "n" || event.key === "N") document.body.classList.toggle("show-notes");
+    else return;
+    event.preventDefault();
+  });
+  deck.addEventListener("click", (event) => show(current + (event.clientX > innerWidth / 2 ? 1 : -1)));
+  addEventListener("resize", fit);
+  fit();
+  show(current);
+})();
+</script>
+</body>
+</html>

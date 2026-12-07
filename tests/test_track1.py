@@ -1,45 +1,17 @@
-import math
-
 import pandas as pd
 import pytest
 
-from pipeline.layer2_label.track1_hoax.claimed_false import false_claims, is_false_rating
+from pipeline.layer2_label.track1_hoax.claimed_false import known_hoaxes
 from pipeline.layer2_label.track1_hoax.google_fact_check import derive_queries, first_retrieval
 from pipeline.layer2_label.track1_hoax.turnbackhoax import split_title
 
 
-@pytest.mark.parametrize(
-    ("rating", "expected"),
-    [
-        ("Salah", True),
-        ("Keliru", True),
-        ("Menyesatkan", True),
-        ("False dan misleading", True),
-        ("Hasil Kecerdasan Buatan (AI)", True),
-        ("PENIPUAN", True),
-        ("FITNAH", True),
-        ("DISINFOMASI", True),
-        ("KONTEN YANG DIMANIPULASI", True),
-        ("SCAM", True),
-        ("PARODI", False),
-        ("Benar", False),
-        ("Sebagian benar", False),
-        ("Satire", False),
-        ("Missing context", False),
-        ("Belum ada bukti", False),
-        (math.nan, False),
-    ],
-)
-def test_is_false_rating(rating, expected):
-    assert is_false_rating(rating) == expected
-
-
-def test_source_without_rating_counts_every_claim_false():
+def test_known_hoaxes_keeps_every_fact_check_once():
     rated = pd.DataFrame(
-        {"claim_text": ["a", "b"], "source_url": ["u1", "u2"], "textual_rating": ["Salah", "Benar"]}
+        {"claim_text": ["a", "b", "b"], "source_url": ["u1", "u2", "u2"], "textual_rating": ["Salah", "Benar", "Benar"]}
     )
-    hoaxes_only = pd.DataFrame({"claim_text": ["c"], "source_url": ["u3"]})
-    assert false_claims((rated, hoaxes_only))["claim_text"].tolist() == ["a", "c"]
+    unrated = pd.DataFrame({"claim_text": ["c", None], "source_url": ["u3", "u4"]})
+    assert known_hoaxes((rated, unrated))["claim_text"].tolist() == ["a", "b", "c"]
 
 
 def test_derived_queries_rank_wave_pairs_first_and_count_copies_once():

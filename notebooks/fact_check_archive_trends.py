@@ -31,7 +31,7 @@ def _(mo):
     # RQ1: how fact-checked hoaxes changed with generative AI
 
     This notebook reads three fact-check archives, Komdigi, TurnBackHoax and
-    AFP Periksa Fakta (false-rated items only). **They show what fact-checkers
+    AFP Periksa Fakta (every item counts as a hoax). **They show what fact-checkers
     chose to cover, not how common hoaxes were.** Every count and share below
     is a share of fact-checks, not of hoaxes in circulation.
 
@@ -52,7 +52,7 @@ def _(data, load_archive, mo):
     )
     komdigi_2018 = int(counts.loc[2018, "Komdigi"]) if 2018 in counts.index else 0
     mo.md(f"""
-    ## The archives hold {len(archive):,} false-rated fact-checks, enough per year from 2019 on
+    ## The archives hold {len(archive):,} fact-checks, enough per year from 2019 on
 
     | Year | {' | '.join(counts.columns)} |
     | --- | {' | '.join(['---:'] * len(counts.columns))} |

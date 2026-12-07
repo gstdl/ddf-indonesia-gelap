@@ -1,4 +1,6 @@
-"""Shared helper: the false-rated fact-check archive and its keyword measures (RQ1: hoaxes before vs during AI).
+"""Shared helper: the fact-check archive and its keyword measures (RQ1: hoaxes before vs during AI).
+
+Every item a fact-checker recorded counts as a hoax, whatever its verdict label.
 
 The archive measures what fact-checkers covered, not hoax prevalence. The keyword measures give candidates
 for human validation, not findings.
@@ -8,8 +10,8 @@ for human validation, not findings.
   rows and for 90% of 2024 rows, so title + explanation finds no AI item in 2022-2024, although the articles
   name AI in content (e.g. the 2023-10-27 Jokowi Mandarin-speech deepfake says "artificial intelligence (AI)
   'deepfake'" only in content).
-- TurnBackHoax: title + explanation (a conclusion excerpt of about 150 characters; empty for 1,810 false-rated
-  rows, all but one before 2022). The archive has no full article.
+- TurnBackHoax: title + explanation (a conclusion excerpt of about 150 characters; empty for 2,633 rows, all but
+  two before 2022). The archive has no full article.
 - AFP Periksa Fakta: review title + claim text(s), from the Google Fact Check listing of AFP's site. Like
   TurnBackHoax it has no article body here.
 Komdigi text is about seven times longer, so a keyword finds more of its items: compare each source's rate
@@ -21,7 +23,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline.layer2_label.track1_hoax.claimed_false import is_false_rating
 
 # Regexes, case-insensitive, for "the fact-check says the content was made or altered with AI". "AI" is
 # case-sensitive because "Ai" is also a Sundanese given name (e.g. "Ai Saadiyah"). Phrases such as
@@ -80,15 +81,14 @@ def _part(table: pd.DataFrame, source: str, body: str) -> pd.DataFrame:
 
 
 def _afp_reviews(google: pd.DataFrame) -> pd.DataFrame:
-    """One row per false-rated AFP review URL: title, claim_text, source_url, published_at (Asia/Jakarta).
+    """One row per AFP review URL: title, claim_text, source_url, published_at (Asia/Jakarta).
 
     Google lists one row per claim, so a review that checks several claims has several rows. Its claim_text
-    is its distinct false-rated claim texts, sorted and joined with "\n"; title and review date must agree.
+    is its distinct claim texts, sorted and joined with "\n"; title and review date must agree.
     """
     afp = google[google["publisher_site"].eq(AFP_SITE)]
     if afp[["review_title", "claim_text", "published_at"]].isna().any().any():
         raise ValueError("AFP rows lack a review title, claim text or review date (published_at).")
-    afp = afp[afp["textual_rating"].map(is_false_rating)]
     reviews = afp.groupby("source_url", sort=True).agg(
         title=("review_title", "first"),
         titles=("review_title", "nunique"),
@@ -110,14 +110,13 @@ def _afp_reviews(google: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_archive(data: Path) -> pd.DataFrame:
-    """One row per false-rated fact-check: every Komdigi row, TurnBackHoax rows with a false textual_rating, and
-    AFP Periksa Fakta review URLs (from the Google Fact Check table) with a false-rated claim.
+    """One row per fact-check: every Komdigi and TurnBackHoax row, and every AFP Periksa Fakta review URL
+    (from the Google Fact Check table).
 
     Columns: ARCHIVE_COLUMNS. Sorted by published_at, source, source_url.
     """
     komdigi = pd.read_parquet(data / KOMDIGI_PATH)
     turnbackhoax = pd.read_parquet(data / TURNBACKHOAX_PATH)
-    turnbackhoax = turnbackhoax[turnbackhoax["textual_rating"].map(is_false_rating)]
     afp = _afp_reviews(pd.read_parquet(data / GOOGLE_FACT_CHECK_PATH))
     archive = pd.concat(
         [

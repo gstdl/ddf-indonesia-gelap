@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline.layer2_label.track1_hoax.claimed_false import false_claims, is_false_rating
+from pipeline.layer2_label.track1_hoax.claimed_false import known_hoaxes
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "data" / "full_export"
@@ -136,17 +136,15 @@ def main() -> None:
     section("fact-check sources")
     komdigi = table("layer2_label/track1_hoax/komdigi", ["published_at"])
     print("Komdigi:", len(komdigi), komdigi["published_at"].min(), "to", komdigi["published_at"].max())
-    turnbackhoax = table("layer2_label/track1_hoax/turnbackhoax", ["textual_rating", "published_at"])
-    print("TurnBackHoax:", len(turnbackhoax), "| false-rated:", int(turnbackhoax["textual_rating"].map(is_false_rating).sum()),
-          turnbackhoax["published_at"].min(), "to", turnbackhoax["published_at"].max())
+    turnbackhoax = table("layer2_label/track1_hoax/turnbackhoax", ["published_at"])
+    print("TurnBackHoax:", len(turnbackhoax), turnbackhoax["published_at"].min(), "to", turnbackhoax["published_at"].max())
     google = table("layer2_label/track1_hoax/google_fact_check")
     by_site = google["query"].str.startswith("site:")
-    print("Google:", len(google), "| from derived queries:", int((~by_site).sum()), "| from site listings:", int(by_site.sum()),
-          "| false-rated:", int(google["textual_rating"].map(is_false_rating).sum()))
+    print("Google:", len(google), "| from derived queries:", int((~by_site).sum()), "| from site listings:", int(by_site.sum()))
     print("Google top publishers:", google["publisher_name"].value_counts().head(5).to_dict())
     print("query examples:", google.loc[~by_site, "query"].drop_duplicates().head(8).tolist())
-    claims = false_claims((table("layer2_label/track1_hoax/komdigi"), table("layer2_label/track1_hoax/turnbackhoax"), google))
-    print("false-rated claims matched against:", len(claims))
+    claims = known_hoaxes((table("layer2_label/track1_hoax/komdigi"), table("layer2_label/track1_hoax/turnbackhoax"), google))
+    print("known hoaxes matched against (distinct claims):", len(claims))
 
     section("claimed_false / similar_to_known_hoax")
     hoax = table("layer2_label/track1_hoax/similar_to_known_hoax")

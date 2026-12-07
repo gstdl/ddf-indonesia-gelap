@@ -47,7 +47,7 @@ from pipeline.layer2_label.track4_buzzer import interaction_network, score_accou
 from pipeline.layer2_label.track5_narrative import narrative_coding
 from pipeline.layer2_label.track6_traction import traction_signals
 from pipeline.layer3_analyze import merge, network_analysis
-from pipeline.layer3_analyze.analysis import rq1a_prevalence, rq1b_spreaders, rq1c_narratives
+from pipeline.layer3_analyze.analysis import rq1a_prevalence, rq1b_monetization, rq1b_spreaders, rq1c_narratives
 from pipeline.layer4_publish import anonymize
 from pipeline import step as step_module
 from pipeline.step import DATA, step
@@ -118,12 +118,14 @@ def main(brandwatch_export: Path) -> None:
     )
     step(network_analysis, merge, interaction_network)
     step(rq1a_prevalence, merge)
-    step(rq1b_spreaders, merge, network_analysis)
+    step(rq1b_spreaders, merge, network_analysis)  # H1
+    step(rq1b_monetization, merge)  # H2
     step(rq1c_narratives, merge)
 
     # Layer 4: ethics review, then publish
     step(anonymize, rq1a_prevalence, name="rq1a_prevalence")
     step(anonymize, rq1b_spreaders, name="rq1b_spreaders")
+    step(anonymize, rq1b_monetization, name="rq1b_monetization")
     step(anonymize, rq1c_narratives, name="rq1c_narratives")
 
 

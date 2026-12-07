@@ -259,7 +259,7 @@ def main() -> None:
         ax.spines[side].set_color(MUTED)
     ax.tick_params(axis="both", color=MUTED)
     fig.text(0.01, 0.01,
-             f"Komdigi hoax archive, false-rated claims; before = Jan 2019–Nov 2022 (n={n_before:,}), after = "
+             f"Komdigi hoax archive, debunked claims; before = Jan 2019–Nov 2022 (n={n_before:,}), after = "
              f"Dec 2022–{last:%b %Y} (n={n_after:,}).\nShows Komdigi's coverage, not hoax prevalence. "
              f"People = Indonesian NER (PER) on claim titles, once per fact-check;\n"
              f"name variants merged; spot-check precision {correct}/{size} entities.",
